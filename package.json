@@ -1,9 +1,9 @@
 {
   "name": "rime-glass",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "private": true,
   "description": "Frosted liquid glass for the web. Light and dark, no dependencies.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "Comma-off",
   "repository": {
     "type": "git",

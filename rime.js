@@ -1,4 +1,4 @@
-/*! Rime 1.5.2 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
+/*! Rime 1.5.3 - frosted liquid glass for the web. (c) 2026 Comma-off, Apache License 2.0.
     https://github.com/Comma-off/Rime */
 (function (global) {
   'use strict';
@@ -1002,7 +1002,7 @@
   root.toggleAttribute('data-rime-version-fixed', fixed);
 
   global.Rime = {
-    version: '1.5.2', refracts: chromium, set: set, get: get,
+    version: '1.5.3', refracts: chromium, set: set, get: get,
     reset: function () { try { localStorage.removeItem(STORE); } catch (e) {} },
     refresh: function (el) { scan(el || document.body); refreshAll(); },
     open: function (el) { openDialog(typeof el === 'string' ? document.querySelector(el) : el); },

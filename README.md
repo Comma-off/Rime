@@ -48,7 +48,7 @@ That's all. Everything else in this repository is the readable source, the demo 
 > [!TIP]
 > To bend light in Safari and Firefox too, add `data-rime-scene` to the section behind your glass. [How it works](#bending-in-safari-and-firefox)
 
-When you update to a new version, add its number to the addresses (`rime.min.js?v=1.5.2`), or browsers may keep using the old files for a while.
+When you update to a new version, add its number to the addresses (`rime.min.js?v=1.5.3`), or browsers may keep using the old files for a while.
 
 `rime.css` also works without the script: you keep the frost, themes, buttons, switches, cards and fields.
 
@@ -300,6 +300,6 @@ npm run build
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). Use it in anything, commercial or not; keep the copyright notice, which is already at the top of each file. The demo font, Familjen Grotesk, has its own licence, the SIL Open Font License ([text](demo/familjen-grotesk-LICENSE.txt)).
+Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Use it in anything, commercial or not. If you pass Rime on, include the licence, keep the notices, and say which files you changed. Versions up to 1.5.2 were released under MIT. The demo font, Familjen Grotesk, has its own licence, the SIL Open Font License ([text](demo/familjen-grotesk-LICENSE.txt)).
 
 An independent project, not affiliated with Apple. It contains no Apple code, icons or fonts.
