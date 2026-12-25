@@ -79,7 +79,9 @@ See the [live demo](https://comma-off.github.io/Rime/), or open `index.html` in 
 | `rime-concentric` | Corners that follow the parent's; set `--rime-pad` to its padding |
 | `rime-interactive` | Swells, stretches and lights up when pressed |
 
-Inside glass, use `rime-button--quiet` or `rime-button--solid` rather than more glass.
+### Never glass on glass
+
+Apple's guidelines say not to stack Liquid Glass, and Rime enforces it. Glass inside glass is drawn as a flat fill. When a fixed bar, menu, sheet, alert or dragged shape passes over other glass, the lower one goes flat until it is clear again. Inside glass, use `rime-button--quiet` or `rime-button--solid`.
 
 ## Themes
 
@@ -116,7 +118,7 @@ The style can't be detected from the visitor's device; choose it with one of the
 <details>
 <summary><b>Tab bar</b></summary>
 
-Use `<a>` for pages, or `<button aria-controls="panel-id">` for panels. `data-rime-minimize` shrinks the bar while scrolling down.
+Use `<a>` for pages, or `<button aria-controls="panel-id">` for panels. `data-rime-minimize` shrinks the bar while scrolling down. With links to sections of the same page, `data-rime-spy` moves the selection along once scrolling stops.
 
 ```html
 <nav class="rime rime-tabs rime-tabbar" data-rime-minimize>

@@ -1,4 +1,4 @@
-/*! Rime 1.2.1 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
+/*! Rime 1.3 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
     https://github.com/Comma-off/Rime
     The whole look works from this file alone; rime.js adds refraction, merging and physics. */
 
@@ -44,6 +44,8 @@
   --_hi: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / .62));
   --_lo: light-dark(rgb(255 255 255 / .28), rgb(255 255 255 / .1));
   --_shade: light-dark(rgb(15 30 60 / .14), rgb(0 0 0 / .34));
+  --_lx: calc(sin(var(--rime-light-angle)) * 1.35px);
+  --_ly: calc(cos(var(--rime-light-angle)) * -1.35px);
   --rime-refract: ;                                         /* filled in by rime.js */
   --rime-glow: 0;
 }
@@ -60,14 +62,14 @@
 }
 .rime::before {
   -webkit-backdrop-filter: blur(var(--_blur)) saturate(var(--_sat));
-  backdrop-filter: blur(var(--_blur)) var(--rime-refract,) saturate(var(--_sat));
+  backdrop-filter: blur(var(--_blur)) var(--rime-refract,) blur(.7px) saturate(var(--_sat));   /* the last blur smooths the bend */
   background:
     radial-gradient(circle 110px at var(--rime-x, 50%) var(--rime-y, 50%),
       rgb(255 255 255 / calc(var(--rime-glow) * .55)), transparent),
     linear-gradient(var(--_dim), var(--_dim)),
     var(--_fill);
   box-shadow:
-    0 0 0 .5px var(--_edge),
+    0 0 2px .2px var(--_edge),
     0 1px 3px var(--_shade),
     0 10px 34px -6px var(--_shade),
     inset 0 0 7px var(--_edge-in),
@@ -75,11 +77,11 @@
     inset 0 6px 12px -8px var(--_lo);
 }
 .rime::after {
-  padding: 1.25px;
-  background: linear-gradient(var(--rime-light-angle),
-    var(--_hi), var(--_lo) 32%, transparent 50%, var(--_lo) 68%, var(--_hi));
-  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  /* light catches the edge facing it and the edge opposite; soft shadows stay smooth on any screen */
+  box-shadow:
+    inset var(--_lx) var(--_ly) 1.6px -.5px var(--_hi),
+    inset calc(var(--_lx) * -1) calc(var(--_ly) * -1) 1.6px -.5px var(--_hi),
+    inset 0 0 2px .3px var(--_lo);
 }
 
 /* The iOS 26 recipe: no dark edge, softer highlight, less diffusion */
@@ -109,6 +111,21 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 -.12'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E"),
     linear-gradient(var(--_fill), var(--_fill));
 }
+
+/* Never glass on glass. Glass inside glass, and glass that a bar, menu, sheet or alert is passing over
+   (marked by rime.js), turns into a flat fill until it is clear again. */
+.rime::before, .rime::after { transition: background-color .22s, box-shadow .22s; }
+.rime[data-rime-flat], .rime .rime:not(.rime-menu, .rime-toast, dialog), .rime-group[data-rime-flat] .rime-group__glass {
+  --_fill: light-dark(rgb(243 247 252 / .95), rgb(33 42 58 / .95));
+}
+.rime--tint.rime[data-rime-flat], .rime .rime--tint.rime { --_fill: var(--rime-tint); }
+.rime[data-rime-flat]::before, .rime .rime:not(.rime-menu, .rime-toast, dialog)::before {
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+}
+.rime[data-rime-flat]::after, .rime .rime:not(.rime-menu, .rime-toast, dialog)::after { box-shadow: none; }
+.rime[data-rime-flat] > .rime-mirror, .rime-group[data-rime-flat] .rime-mirror { display: none; }
+.rime-group[data-rime-flat] .rime-group__glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rime-group[data-rime-flat] svg.rime-group__glass { visibility: hidden; }
 
 /* Shapes */
 .rime-capsule { border-radius: 999px; }
@@ -193,16 +210,14 @@ html:not([data-rime-ready]) .rime-tabs > :is([data-selected], [aria-current], [a
   transition: top .28s var(--rime-ease), bottom .28s var(--rime-ease), background .2s, box-shadow .2s;
 }
 .rime-lens::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.25px; opacity: 0; transition: opacity .2s;
-  background: linear-gradient(var(--rime-light-angle), #fff, rgb(255 255 255 / .3) 35%, rgb(255 255 255 / .12) 50%, rgb(255 255 255 / .3) 65%, #fff);
-  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .2s;
+  box-shadow: inset .8px 1.1px 1px -.2px #fff, inset -.8px -1.1px 1px -.2px #fff, inset 0 0 2px .3px rgb(255 255 255 / .4);
 }
 .rime-lens[data-active] {
   top: -5px; bottom: -5px;
   background: light-dark(rgb(255 255 255 / .16), rgb(255 255 255 / .07));
   -webkit-backdrop-filter: blur(.6px) saturate(1.2);
-  backdrop-filter: blur(.6px) var(--rime-refract,) saturate(1.2);
+  backdrop-filter: blur(.4px) var(--rime-refract,) blur(.4px) saturate(1.2);
   box-shadow: 0 0 0 .5px light-dark(rgb(15 25 45 / .22), rgb(0 0 0 / .5)), 0 6px 18px rgb(0 0 0 / .16), inset 0 0 8px rgb(0 0 0 / .08);
 }
 .rime-lens[data-active]::after { opacity: 1; }
@@ -342,7 +357,7 @@ dialog.rime::backdrop { background: rgb(5 12 25 / .26); animation: rime-fade .3s
 .rime-group__layer { position: absolute; z-index: -1; pointer-events: none; }
 .rime-group__glass { position: absolute; inset: 0; background: linear-gradient(var(--_dim), var(--_dim)), var(--_fill);
   -webkit-backdrop-filter: blur(var(--_blur)) saturate(var(--_sat));
-  backdrop-filter: blur(var(--_blur)) var(--rime-refract,) saturate(var(--_sat)); }
+  backdrop-filter: blur(var(--_blur)) var(--rime-refract,) blur(.7px) saturate(var(--_sat)); }
 .rime-group__glass + svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .rime-group [data-rime-drag] { touch-action: none; cursor: grab; }
 .rime-group [data-rime-drag]:active { cursor: grabbing; }

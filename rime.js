@@ -1,4 +1,4 @@
-/*! Rime 1.2.1 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
+/*! Rime 1.3 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
     https://github.com/Comma-off/Rime */
 (function (global) {
   'use strict';
@@ -221,7 +221,7 @@
   var wanted = new Map();
   function mirror(el) {
     var f = wanted.get(el), m = mirrors.get(el);
-    if (!f || !el.isConnected || !el.offsetWidth || (el.classList.contains('rime-lens') && !el.hasAttribute('data-active')) || el.closest('dialog')) return unmirror(el);
+    if (!f || !el.isConnected || !el.offsetWidth || (el.classList.contains('rime-lens') && !el.hasAttribute('data-held')) || el.closest('dialog')) return unmirror(el);
     var b = centre(el), scene = sceneUnder(b);
     if (!scene) return unmirror(el);
     if (m && m.scene !== scene) { unmirror(el); m = null; }
@@ -242,7 +242,7 @@
       }
       Promise.all(ready).then(function () { if (mirrors.get(el) === m) { m.box.style.visibility = ''; el.setAttribute('data-rime-mirrored', ''); } });
     }
-    if (m.f !== f) { m.f = f; m.lens.style.filter = 'url(#' + f.id + ')'; }
+    if (m.f !== f) { m.f = f; m.lens.style.filter = 'url(#' + f.id + ') blur(.6px)'; }
     var r = scene.getBoundingClientRect(), x = (r.left - b.x).toFixed(1), y = (r.top - b.y).toFixed(1);
     if (m.x !== x || m.y !== y) { m.x = x; m.y = y; m.wrap.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
     if (m.bar) { var q = centre(m.bar.scene); m.bar.wrap.style.transform = 'translate(' + (q.x - b.x).toFixed(1) + 'px,' + (q.y - b.y).toFixed(1) + 'px)'; }
@@ -270,6 +270,7 @@
   });
   function refract(el) {
     var st = glass.get(el); if (!st) return;
+    queueStack();
     clearTimeout(st.timer);
     var w = el.offsetWidth, h = el.offsetHeight;
     var off = !canRefract() || el.dataset.rimeRefract === 'off' || !w || !h || el.closest('.rime-group[data-rime-live]') === el.parentNode && el.parentNode;
@@ -301,6 +302,36 @@
     thumb.ready.then(function () { root.style.setProperty('--rime-thumb-refract', 'url(#' + thumb.id + ')'); });
   }
 
+  /* ===== Never glass on glass: whatever lies underneath goes flat ===== */
+  var pinned = new WeakMap(), stackQueued = false;
+  function isPinned(el) {             // fixed or sticky, itself or through an ancestor
+    if (!pinned.has(el)) { var p = el, hit = false; while (p && p !== root && !hit) { hit = /fixed|sticky/.test(getComputedStyle(p).position); p = p.parentElement; } pinned.set(el, hit); }
+    return pinned.get(el);
+  }
+  function rank(el, g) {
+    var pop = el.closest('[popover]');
+    if (el.closest('dialog[open]') || (pop && pop.matches(':popover-open'))) return 3;
+    if (isPinned(el)) return 2;
+    var moved = false; if (g) g.shapes.forEach(function (s) { moved = moved || !!(s.ox || s.oy); });
+    return moved ? 1 : 0;
+  }
+  function stack() {
+    stackQueued = false;
+    var all = [], flat = [];
+    var add = function (el, box, g) { var b = box.getBoundingClientRect(); if (b.width && b.bottom > 0 && b.top < innerHeight) all.push({ el: el, b: b, r: rank(el, g) }); else el.removeAttribute('data-rime-flat'); };
+    glass.forEach(function (st, el) { if (!el.classList.contains('rime-lens') && !groupOf(el)) add(el, el); });
+    groups.forEach(function (g, el) { add(el, g.layer, g); });
+    all.forEach(function (lo) {
+      var slack = lo.el.hasAttribute('data-rime-flat') ? 5 : 0;         // no flicker on the boundary
+      if (all.some(function (hi) {
+        return hi.r > lo.r && !hi.el.contains(lo.el) && !lo.el.contains(hi.el) &&
+          hi.b.left < lo.b.right + slack && hi.b.right > lo.b.left - slack && hi.b.top < lo.b.bottom + slack && hi.b.bottom > lo.b.top - slack;
+      })) flat.push(lo.el);
+      lo.el.toggleAttribute('data-rime-flat', flat.indexOf(lo.el) > -1);
+    });
+  }
+  function queueStack() { if (!stackQueued) { stackQueued = true; requestAnimationFrame(stack); } }
+
   /* ===== Press: glass swells, stretches toward the finger and lights up under it ===== */
   var pressing = new WeakMap();
   function press(el, ev) {
@@ -315,10 +346,17 @@
         el.style.setProperty('--rime-glow', clamp(p.g.v, 0, 1).toFixed(3));
         var g = groupOf(el), sh = g && g.shapes.get(el);
         if (sh) { sh.px = p.x.v; sh.py = p.y.v; sh.sx = sx; sh.sy = sy; g.wake(); }
-        else { el.style.scale = sx.toFixed(4) + ' ' + sy.toFixed(4); el.style.translate = p.x.v.toFixed(2) + 'px ' + p.y.v.toFixed(2) + 'px'; }
+        else {
+          el.style.scale = (sx * p.scale[0]).toFixed(4) + ' ' + (sy * p.scale[1]).toFixed(4);
+          el.style.translate = 'calc(' + p.at[0] + ' + ' + p.x.v.toFixed(2) + 'px) calc(' + p.at[1] + ' + ' + p.y.v.toFixed(2) + 'px)';
+        }
         if (!on && !p.held) { if (!sh) { el.style.scale = el.style.translate = ''; } return false; }
       };
       pressing.set(el, p);
+    }
+    if (!el.style.translate && !el.style.scale) {      // keep the page's own translate and scale, such as a centring -50%
+      var cs = getComputedStyle(el), at = cs.translate === 'none' || !cs.translate ? [] : cs.translate.split(' '), sc = cs.scale === 'none' || !cs.scale ? [] : cs.scale.split(' ');
+      p.at = [at[0] || '0px', at[1] || '0px']; p.scale = [+sc[0] || 1, +(sc[1] || sc[0]) || 1];
     }
     var box = el.getBoundingClientRect(), x0 = ev.clientX, y0 = ev.clientY, drag = el.hasAttribute('data-rime-drag');
     var soft = function (d) { return Math.sign(d) * 14 * (1 - 1 / (Math.abs(d) / 90 + 1)); };
@@ -371,6 +409,7 @@
       var it = self.itemFrom(e.target); if (!it) return;
       if (self.swallow) { self.swallow = false; if (links) e.preventDefault(); return; }
       if (el.hasAttribute('data-min')) { el.removeAttribute('data-min'); }
+      self.hush = true; self.settle();       // the scroll that follows is ours, not the visitor's
       self.select(it);
     });
     el.addEventListener('dragstart', function (e) { e.preventDefault(); });
@@ -393,13 +432,14 @@
         self.mark(hit); self.go();
       };
       var move = function (ev) {
-        if (!dragging && Math.abs(ev.clientX - x0) > 6) { dragging = true; self.held = true; self.lift(true); }
+        if (!dragging && Math.abs(ev.clientX - x0) > 6) { dragging = true; self.held = true; self.lens.setAttribute('data-held', ''); self.lift(true); if (!chromium) mirror(self.lens); }
         if (dragging) at(ev);
       };
       var end = function (ev) {
         removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
         if (!dragging) return;
-        self.held = false; self.swallow = ev.type === 'pointerup' && el.contains(document.elementFromPoint(ev.clientX, ev.clientY));
+        self.held = false; self.lens.removeAttribute('data-held'); if (!chromium) mirror(self.lens);
+        self.swallow = ev.type === 'pointerup' && el.contains(document.elementFromPoint(ev.clientX, ev.clientY));
         setTimeout(function () { self.swallow = false; }, 60);
         self.select(hit || self.current);
         if (links && hit && ev.type === 'pointerup' && hit.href) { self.swallow = false; hit.click(); }
@@ -410,10 +450,13 @@
     if (el.hasAttribute('data-rime-minimize')) {
       var y = scrollY;
       addEventListener('scroll', function () {
+        if (self.hush) { y = scrollY; return; }
         var d = scrollY - y; if (Math.abs(d) < 12) return; y = scrollY;
         el.toggleAttribute('data-min', d > 0 && scrollY > 80);
       }, { passive: true });
     }
+    // data-rime-spy: follow the page's sections, once scrolling has come to rest
+    addEventListener('scroll', function () { self.settle(); }, { passive: true });
     this.tick = function (dt) {
       var a = self.x.step(dt), b = self.w.step(dt), v = clamp(Math.abs(self.x.s) / 5200, 0, .22);
       self.lens.style.width = self.w.v.toFixed(2) + 'px';
@@ -428,7 +471,20 @@
     items: function () { return Array.prototype.filter.call(this.el.children, function (c) { return /^(A|BUTTON)$/.test(c.tagName); }); },
     itemFrom: function (t) { while (t && t.parentNode !== this.el) t = t.parentNode; return t && /^(A|BUTTON)$/.test(t.tagName) ? t : null; },
     go: function () { if (this.tick) run(this.tick); },
-    lift: function (on) { if (on === this.lens.hasAttribute('data-active')) return; this.lens.toggleAttribute('data-active', on); if (!chromium) mirror(this.lens); },
+    settle: function () {
+      var self = this; clearTimeout(this.rest);
+      this.rest = setTimeout(function () {
+        var ours = self.hush; self.hush = false;
+        if (ours || self.held || !self.el.isConnected || !self.el.hasAttribute('data-rime-spy')) return;
+        var best = null, end = scrollY + innerHeight >= root.scrollHeight - 4;
+        self.items().forEach(function (i) {
+          var s = i.hash && document.getElementById(decodeURIComponent(i.hash.slice(1)));
+          if (s && (end || !best || s.getBoundingClientRect().top < innerHeight * .4)) best = i;
+        });
+        if (best && best !== self.current) self.select(best, { calm: true });
+      }, 160);
+    },
+    lift: function (on) { if (on === this.lens.hasAttribute('data-active')) return; this.lens.toggleAttribute('data-active', on); },
     mark: function (it) { this.items().forEach(function (i) { i.toggleAttribute('data-selected', i === it); }); },
     place: function (jump) {
       if (!this.current || this.held) return;
@@ -446,7 +502,7 @@
         var panel = i.getAttribute('aria-controls'); panel = panel && document.getElementById(panel);
         if (panel) panel.hidden = !on;
       });
-      if (!o.jump && changed && !calm.matches) this.lift(true);
+      if (!o.jump && !o.calm && changed && !calm.matches) this.lift(true);
       this.place(o.jump);
       if (changed && !o.silent) emit(this.el, 'change', { value: valueOf(it), item: it });
     }
@@ -552,6 +608,7 @@
       st.left = x0 + 'px'; st.top = y0 + 'px'; st.width = W + 'px'; st.height = H + 'px';
       this.glass.style.clipPath = 'path("' + path + '")';
       this.paths.forEach(function (p) { p.setAttribute('d', path); });
+      queueStack();
       if (busy) { this.quiet = 0; return; }
       if (++this.quiet < 4) return;
       if (canRefract() && !webkit && !this.refracting) {     // bands can't follow a merged outline
@@ -856,9 +913,11 @@
         m.removedNodes.forEach(function (n) { if (n.nodeType === 1 && n.namespaceURI !== NS && !n.classList.contains('rime-mirror')) { unscan(n); kids = true; } });
         var g = groups.get(m.target); if (g) { g.sync(); g.wake(); }
       });
-      if (kids) queueAdapt();
+      if (kids) { queueAdapt(); queueStack(); }
     }).observe(document.body, { childList: true, subtree: true });
-    addEventListener('scroll', queueAdapt, { passive: true, capture: true }); addEventListener('resize', queueAdapt); addEventListener('load', queueAdapt);
+    addEventListener('scroll', queueAdapt, { passive: true, capture: true }); addEventListener('resize', queueAdapt);
+    addEventListener('scroll', queueStack, { passive: true, capture: true });
+    addEventListener('resize', function () { pinned = new WeakMap(); queueStack(); }); queueStack(); addEventListener('load', queueAdapt);
     if (!chromium) {
       addEventListener('scroll', placeAll, { passive: true, capture: true }); addEventListener('resize', placeAll);
       new MutationObserver(function () { requestAnimationFrame(restyleAll); }).observe(root, { attributes: true, attributeFilter: ['class', 'style', 'data-rime-theme', 'data-rime-version', 'data-theme'] });
@@ -872,7 +931,7 @@
   root.toggleAttribute('data-rime-version-fixed', fixed);
 
   global.Rime = {
-    version: '1.2.1', refracts: chromium, set: set, get: get,
+    version: '1.3.0', refracts: chromium, set: set, get: get,
     reset: function () { try { localStorage.removeItem(STORE); } catch (e) {} },
     refresh: function (el) { scan(el || document.body); refreshAll(); },
     open: function (el) { openDialog(typeof el === 'string' ? document.querySelector(el) : el); },

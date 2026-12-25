@@ -187,7 +187,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
 </section>
 </main>
 
-<nav class="rime rime-tabs rime-tabbar rime-interactive dock" aria-label="Sections" data-rime-minimize>
+<nav class="rime rime-tabs rime-tabbar rime-interactive dock" aria-label="Sections" data-rime-spy>
   <a href="#top" data-selected><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Top</a>
   <a href="#controls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h7M17 8h3M4 16h3M13 16h7"/><circle cx="14" cy="8" r="2.6"/><circle cx="10" cy="16" r="2.6"/></svg>Controls</a>
   <a href="#merge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="12" r="5.5"/><circle cx="15.5" cy="12" r="5.5"/></svg>Merging</a>
@@ -226,15 +226,6 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
     Rime.alert({ title: 'Delete this pattern?', message: 'You can’t undo this.', actions: [{ label: 'Cancel', value: '' }, { label: 'Delete', value: 'delete', primary: true }] })
       .then(function (v) { if (v === 'delete') Rime.toast('Pattern deleted'); });
   };
-  // keep the tab bar in step with the scroll position
-  var ids = ['top', 'controls', 'merge', 'layers', 'install'], busy = 0;
-  document.querySelector('.dock').addEventListener('rime:change', function () { busy = Date.now() + 900; });
-  addEventListener('scroll', function () {
-    if (Date.now() < busy) return;
-    var on = ids.filter(function (i) { return document.getElementById(i).getBoundingClientRect().top < innerHeight * .4; }).pop();
-    var dock = document.querySelector('.dock'), i = ids.indexOf(on), a = dock.querySelectorAll('a')[i];
-    if (a && !a.hasAttribute('data-selected')) { Rime.select(dock, a.textContent.trim()); busy = 0; }
-  }, { passive: true });
 </script>
 </body>
 </html>
