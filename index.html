@@ -56,8 +56,6 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
 .dock { position: fixed; z-index: 20; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; width: max-content; max-width: calc(100vw - 24px); }
 .photo { display: block; width: 100%; height: 190px; border-radius: 20px; background: url(demo/day.webp) 78% 60% / 1100px; margin: 0 0 16px; }
 .is-dark .photo { background-image: url(demo/night.webp); }
-.no-bend { margin: 0 0 6px; }
-html[data-rime-refracts] .no-bend, html:not([data-rime-refracts]) .bend { display: none; }
 @media (max-width: 860px) {
   .c4, .c5, .c7, .c8 { grid-column: span 12; }
   .hero .foot, .how { grid-template-columns: 1fr; }
@@ -68,7 +66,7 @@ html[data-rime-refracts] .no-bend, html:not([data-rime-refracts]) .bend { displa
 </head>
 <body>
 
-<header class="hero scene" id="top" data-rime-backdrop="auto">
+<header class="hero scene" id="top" data-rime-scene data-rime-backdrop="auto">
   <div class="wrap head">
     <div class="rime rime-tabs" data-rime-bind="theme" aria-label="Theme">
       <button data-value="auto">Auto</button><button data-value="light">Light</button><button data-value="dark">Dark</button>
@@ -99,7 +97,7 @@ html[data-rime-refracts] .no-bend, html:not([data-rime-refracts]) .bend { displa
     <h2>Controls</h2>
     <p class="lede">Press, hold and drag. Glass swells under your finger, and the pill in a tab bar or segmented control becomes a lens while it travels.</p>
   </div>
-  <div class="wrap"><div class="board knit">
+  <div class="wrap"><div class="board knit" data-rime-scene>
     <div class="grid">
       <div class="c7 stack">
         <div class="flow">
@@ -114,9 +112,8 @@ html[data-rime-refracts] .no-bend, html:not([data-rime-refracts]) .bend { displa
         <label class="rime rime-field fill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input type="search" placeholder="Search patterns" aria-label="Search patterns"></label>
       </div>
       <div class="c5 rime rime-card">
-        <p class="no-bend rime-muted">Glass bends light at its edges in Chrome, Edge and other Chromium browsers. This one shows the frost without the bend.</p>
-        <label class="rime-row bend"><span>Bend light at the edges</span><input type="checkbox" role="switch" class="rime-switch" data-rime-bind="refraction"></label>
-        <label class="rime-row bend"><span>Colour fringing</span><input type="checkbox" role="switch" class="rime-switch" id="fringe"></label>
+        <label class="rime-row"><span>Bend light at the edges</span><input type="checkbox" role="switch" class="rime-switch" data-rime-bind="refraction"></label>
+        <label class="rime-row"><span>Colour fringing</span><input type="checkbox" role="switch" class="rime-switch" id="fringe"></label>
         <div class="rime-row" data-rime-version-only><span id="vl">Style</span>
           <div data-rime-version-toggle aria-labelledby="vl"></div></div>
       </div>
@@ -128,7 +125,7 @@ html[data-rime-refracts] .no-bend, html:not([data-rime-refracts]) .bend { displa
   <div class="wrap">
     <h2>Merging</h2>
     <p class="lede">Neighbours in a group flow into one shape, like water drops. Open the cluster, or pull the round button away.</p>
-    <div class="board scene board--scene">
+    <div class="board scene board--scene" data-rime-scene>
       <div class="rime-group" id="tools" data-spacing="30" style="align-self:center">
         <button class="rime rime-button rime-button--icon rime-interactive" style="width:60px;height:60px" data-rime-toggle="#tools" aria-label="More tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="rime rime-button rime-interactive" style="height:60px" data-rime-extra hidden>Pencil</button>
@@ -143,7 +140,7 @@ html[data-rime-refracts] .no-bend, html:not([data-rime-refracts]) .bend { displa
   <div class="wrap">
     <h2>Menus, sheets and alerts</h2>
     <p class="lede">A menu grows out of its button. A sheet can be dragged taller, or thrown down to close.</p>
-    <div class="board knit"><div class="flow">
+    <div class="board knit" data-rime-scene><div class="flow">
       <button class="rime rime-button rime-interactive" data-rime-menu="#menu">Open menu</button>
       <button class="rime rime-button rime-interactive" data-rime-open="#sheet">Open sheet</button>
       <button class="rime rime-button rime-interactive" id="ask">Show alert</button>
@@ -174,6 +171,8 @@ html[data-rime-refracts] .no-bend, html:not([data-rime-refracts]) .bend { displa
 
 &lt;!-- or let visitors choose --&gt;
 &lt;div class="rime" data-rime-version-toggle&gt;&lt;/div&gt;</code></pre>
+      <div><h3>Bend light in Safari and Firefox</h3><p class="lede">Chrome and Edge do it by themselves. For the others, mark the section behind the glass.</p></div>
+      <pre><code>&lt;section data-rime-scene&gt; … &lt;/section&gt;</code></pre>
       <div><h3>Set the frost</h3><p class="lede">Each value works for the whole page or for one element.</p></div>
       <pre><code>:root {
   --rime-level: .3;    /* 0 clear, 1 tinted */

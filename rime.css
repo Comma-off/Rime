@@ -1,4 +1,4 @@
-/*! Rime 1.1.1 - frosted liquid glass for the web. No dependencies, no network requests.
+/*! Rime 1.2 - frosted liquid glass for the web. No dependencies, no network requests.
     The whole look works from this file alone; rime.js adds refraction, merging and physics. */
 
 @property --rime-glow { syntax: "<number>"; inherits: true; initial-value: 0; }
@@ -340,6 +340,22 @@ dialog.rime::backdrop { background: rgb(5 12 25 / .26); animation: rime-fade .3s
 .rime-group [data-rime-drag] { touch-action: none; cursor: grab; }
 .rime-group [data-rime-drag]:active { cursor: grabbing; }
 .rime [hidden], .rime-group > [hidden] { display: none !important; }
+
+/* ---------- Bent copy of a scene, for Firefox and Safari (see rime.js) ---------- */
+.rime-mirror, .rime-mirror__lens { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.rime-mirror { z-index: -2; will-change: transform; }   /* own layer: the lens isn't redrawn while the glass moves */
+.rime-mirror__lens { border-radius: 0; }
+.rime-mirror__view { position: absolute; inset: 0; overflow: hidden; }
+.rime-mirror__frost { position: absolute; inset: -64px; overflow: hidden; filter: blur(var(--_blur)) saturate(var(--_sat)); }
+.rime-mirror__scene { position: absolute; left: 64px; top: 64px; width: max-content; }
+.rime[data-rime-mirrored]::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rime-group__glass[data-rime-mirrored] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rime-group__glass > .rime-mirror { z-index: auto; }
+.rime-group__glass > .rime-mirror::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--_dim), var(--_dim)), var(--_fill); }
+.rime-lens[data-rime-mirrored] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rime-lens > .rime-mirror { z-index: auto; }
+.rime-mirror__tint { position: absolute; inset: 0; background: var(--_fill); }
+.rime-mirror__bar { position: absolute; left: 0; top: 0; width: max-content; }
 
 /* ---------- Accessibility ---------- */
 @media (prefers-reduced-transparency: reduce) {

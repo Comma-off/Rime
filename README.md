@@ -170,10 +170,26 @@ Elements added later are picked up automatically, so it works with React, Vue an
 
 | | Frost, themes, components, merging | Light bending at the edges |
 |---|---|---|
-| Chrome, Edge, Opera, Android (Chromium) | Yes | Yes |
-| Safari, every browser on iPhone, Firefox | Yes | No; keeps the blur, dark edge and highlight |
+| Chrome, Edge, Opera, Android (Chromium) | Yes | Yes, over anything |
+| Safari, every browser on iPhone, Firefox | Yes | Yes, over sections marked `data-rime-scene` |
 
-Those browsers don't draw SVG filters inside `backdrop-filter`, which is the only way for a page to bend what is behind an element. `Rime.refracts` tells you which case you are in. Needs a browser from about mid-2024 or later (`light-dark()`).
+### Bending in Safari and Firefox
+
+These browsers can't filter what is behind an element, only the element's own content. Mark the section behind your glass, and Rime puts an aligned copy of it inside the glass and bends that:
+
+```html
+<section class="hero" data-rime-scene> … glass goes here, or floats above … </section>
+```
+
+It needs no other change and does nothing in Chromium. Good to know:
+
+- The glass must lie fully inside the marked section. Elsewhere it falls back to plain frost, for example while a fixed bar crosses from one section to the next.
+- In Safari, merged groups keep plain frost, and the bend at round corners is slightly simplified.
+- Copies update when the section's content changes. They are sealed in shadow DOM and hidden from screen readers, your scripts and your forms.
+- Sections with `<video>` or `<iframe>`, or more than 4000 elements, keep plain frost. So do sheets and alerts, and pressed switches and sliders.
+- Every piece of glass holds its own copy, so mark the hero or a card, not a very long page. Keep the background on the section itself, and avoid `background-attachment: fixed`.
+
+`Rime.refracts` is true where the browser bends light by itself. Needs a browser from about mid-2024 or later (`light-dark()`).
 
 Tested in Chromium, Firefox 162 and WebKitGTK 2.52 (Safari's engine, on Linux). Automated Firefox screenshots leave out `backdrop-filter`, so glass looks unfrosted in them; it is fine in the real window.
 
