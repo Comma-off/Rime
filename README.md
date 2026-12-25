@@ -175,6 +175,8 @@ Elements added later are picked up automatically, so it works with React, Vue an
 
 Those browsers don't draw SVG filters inside `backdrop-filter`, which is the only way for a page to bend what is behind an element. `Rime.refracts` tells you which case you are in. Needs a browser from about mid-2024 or later (`light-dark()`).
 
+Tested in Chromium, Firefox 162 and WebKitGTK 2.52 (Safari's engine, on Linux). Automated Firefox screenshots leave out `backdrop-filter`, so glass looks unfrosted in them; it is fine in the real window.
+
 ## Good to know
 
 - **Parents:** `opacity`, `filter`, `mask` or `mix-blend-mode` on an ancestor cuts the glass off from the page behind it. This is a CSS rule. Fade the content, not the wrapper.

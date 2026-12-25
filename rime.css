@@ -1,4 +1,4 @@
-/*! Rime 1.1 - frosted liquid glass for the web. No dependencies, no network requests.
+/*! Rime 1.1.1 - frosted liquid glass for the web. No dependencies, no network requests.
     The whole look works from this file alone; rime.js adds refraction, merging and physics. */
 
 @property --rime-glow { syntax: "<number>"; inherits: true; initial-value: 0; }

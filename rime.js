@@ -1,4 +1,4 @@
-/*! Rime 1.1 - frosted liquid glass for the web. No dependencies, no network requests. */
+/*! Rime 1.1.1 - frosted liquid glass for the web. No dependencies, no network requests. */
 (function (global) {
   'use strict';
   if (global.Rime || typeof document === 'undefined') return;
@@ -319,7 +319,9 @@
     svgEl('path', {}, svgEl('clipPath', { id: id + 'c' }, d));
     // outer dark edge, inner shading, bright rim
     svgEl('path', { fill: 'none', 'stroke-width': 1, style: 'stroke:var(--_edge)' }, svg);
-    svgEl('path', { fill: 'none', 'stroke-width': 8, style: 'stroke:var(--_edge-in);filter:blur(3px)', 'clip-path': 'url(#' + id + 'c)' }, svg);
+    // soft inner shading from stacked strokes: WebKit has no CSS blur inside SVG
+    var inner = svgEl('g', { 'clip-path': 'url(#' + id + 'c)' }, svg);
+    [13, 9, 5.5, 2.5].forEach(function (w) { svgEl('path', { fill: 'none', 'stroke-width': w, 'stroke-opacity': .3, style: 'stroke:var(--_edge-in)' }, inner); });
     svgEl('path', { fill: 'none', 'stroke-width': 2.4, stroke: 'url(#' + id + 'r)', 'clip-path': 'url(#' + id + 'c)' }, svg);
     svg.classList.add('rime-group__glass'); svg.style.cssText = 'background:none;backdrop-filter:none;-webkit-backdrop-filter:none';
     this.paths = Array.prototype.slice.call(svg.querySelectorAll('path'));
@@ -713,7 +715,7 @@
   root.toggleAttribute('data-rime-version-fixed', fixed);
 
   global.Rime = {
-    version: '1.1.0', refracts: chromium, set: set, get: get,
+    version: '1.1.1', refracts: chromium, set: set, get: get,
     reset: function () { try { localStorage.removeItem(STORE); } catch (e) {} },
     refresh: function (el) { scan(el || document.body); refreshAll(); },
     open: function (el) { openDialog(typeof el === 'string' ? document.querySelector(el) : el); },

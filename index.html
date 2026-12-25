@@ -56,6 +56,8 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
 .dock { position: fixed; z-index: 20; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; width: max-content; max-width: calc(100vw - 24px); }
 .photo { display: block; width: 100%; height: 190px; border-radius: 20px; background: url(demo/day.webp) 78% 60% / 1100px; margin: 0 0 16px; }
 .is-dark .photo { background-image: url(demo/night.webp); }
+.no-bend { margin: 0 0 6px; }
+html[data-rime-refracts] .no-bend, html:not([data-rime-refracts]) .bend { display: none; }
 @media (max-width: 860px) {
   .c4, .c5, .c7, .c8 { grid-column: span 12; }
   .hero .foot, .how { grid-template-columns: 1fr; }
@@ -112,8 +114,9 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
         <label class="rime rime-field fill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input type="search" placeholder="Search patterns" aria-label="Search patterns"></label>
       </div>
       <div class="c5 rime rime-card">
-        <label class="rime-row"><span>Bend light at the edges</span><input type="checkbox" role="switch" class="rime-switch" data-rime-bind="refraction"></label>
-        <label class="rime-row"><span>Colour fringing</span><input type="checkbox" role="switch" class="rime-switch" id="fringe"></label>
+        <p class="no-bend rime-muted">Glass bends light at its edges in Chrome, Edge and other Chromium browsers. This one shows the frost without the bend.</p>
+        <label class="rime-row bend"><span>Bend light at the edges</span><input type="checkbox" role="switch" class="rime-switch" data-rime-bind="refraction"></label>
+        <label class="rime-row bend"><span>Colour fringing</span><input type="checkbox" role="switch" class="rime-switch" id="fringe"></label>
         <div class="rime-row" data-rime-version-only><span id="vl">Style</span>
           <div data-rime-version-toggle aria-labelledby="vl"></div></div>
       </div>
