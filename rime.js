@@ -1,4 +1,5 @@
-/*! Rime 1.2 - frosted liquid glass for the web. No dependencies, no network requests. */
+/*! Rime 1.2 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
+    https://github.com/Comma-off/Rime */
 (function (global) {
   'use strict';
   if (global.Rime || typeof document === 'undefined') return;

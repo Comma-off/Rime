@@ -3,6 +3,9 @@
   "version": "1.2.0",
   "private": true,
   "description": "Frosted liquid glass for the web. Light and dark, no dependencies.",
+  "license": "MIT",
+  "author": "Comma-off",
+  "repository": { "type": "git", "url": "git+https://github.com/Comma-off/Rime.git" },
   "main": "rime.js",
   "style": "rime.css",
   "scripts": {

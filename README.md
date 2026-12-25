@@ -201,4 +201,8 @@ Tested in Chromium, Firefox 162 and WebKitGTK 2.52 (Safari's engine, on Linux). 
 - **Accessibility:** follows the visitor's settings for reduced transparency, more contrast, reduced motion and forced colours.
 - **Not covered:** content extending behind sidebars, and glass inside shadow DOM.
 
-An independent project, not affiliated with Apple. It contains no Apple code, icons or fonts. The demo font, Familjen Grotesk, is under the SIL Open Font License.
+## Licence
+
+MIT, see [LICENSE](LICENSE). Use it in anything, commercial or not; keep the copyright notice, which is already at the top of each file. The demo font, Familjen Grotesk, has its own licence, the SIL Open Font License ([text](demo/familjen-grotesk-LICENSE.txt)).
+
+An independent project, not affiliated with Apple. It contains no Apple code, icons or fonts.
