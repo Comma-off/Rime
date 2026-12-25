@@ -1,4 +1,4 @@
-/*! Rime 1.5 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
+/*! Rime 1.5.1 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
     https://github.com/Comma-off/Rime */
 (function (global) {
   'use strict';
@@ -876,6 +876,32 @@
       el.appendChild(b);
     });
   }
+  // Touch on sliders. Browsers differ: iPhones only react when the thumb itself is hit, and a slanted swipe
+  // can turn into scrolling. So the finger is followed here instead, from anywhere on the slider.
+  var setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;     // also seen by React
+  function touchSlider(el) {
+    if (el._rimeTouch) return; el._rimeTouch = true;
+    el.addEventListener('touchstart', function (e) { if (!el.disabled && e.cancelable) e.preventDefault(); }, { passive: false });
+    el.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' || el.disabled || !e.isPrimary) return;
+      var b = el.getBoundingClientRect(), thumb = 39 * b.width / el.offsetWidth, run = b.width - thumb, rtl = getComputedStyle(el).direction === 'rtl';
+      var min = el.min === '' ? 0 : +el.min, max = el.max === '' ? 100 : +el.max, start = el.value, id = e.pointerId;
+      var at = function (x) { var p = (x - b.left - thumb / 2) / run; return clamp(rtl ? 1 - p : p, 0, 1); };
+      var now = (el.value - min) / (max - min), off = Math.abs(at(e.clientX) - now) * run < thumb * .8 ? now - at(e.clientX) : 0;     // grabbed by the thumb: no jump
+      var move = function (v) {
+        if (v.pointerId !== id) return;
+        var old = el.value; setValue.call(el, min + clamp(at(v.clientX) + off, 0, 1) * (max - min));
+        if (el.value !== old) el.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      var end = function (v) {
+        if (v.pointerId !== id) return;
+        el.removeAttribute('data-held'); removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
+        if (el.value !== start) el.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      el.setAttribute('data-held', ''); addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+      move(e);
+    });
+  }
   function bindSync() {               // controls carrying data-rime-bind mirror the setting
     var s = get();
     qsa('[data-rime-bind]').forEach(function (el) {
@@ -890,7 +916,7 @@
     if (t.matches('.rime-slider')) fillSlider(t);
     var k = t.dataset.rimeBind; if (!k) return;
     var o = {}; o[k] = t.type === 'checkbox' ? +t.checked : t.value / (+t.max || 1);
-    if (k === 'refraction' && o[k] && lite) o.quality = 'full';     // asked for by hand
+    if (k === 'refraction' && touch) o = o[k] ? { quality: 'full', refraction: 1 } : { quality: 'auto', refraction: 1 };     // on phones the switch means full or automatic
     set(o, { save: true });
   });
   document.addEventListener('rime:change', function (e) { var k = e.target.dataset.rimeBind; if (k) { var o = {}; o[k] = e.detail.value; set(o, { save: true }); } });
@@ -931,7 +957,7 @@
     each('.rime-group', function (e) { if (!groups.has(e)) { groups.set(e, new Group(e)); if (sight) sight.observe(e); } });
     each('.rime', track);
     each('.rime-tabs', function (e) { if (!tabsets.has(e)) tabsets.set(e, new Tabs(e)); });
-    each('.rime-slider', fillSlider);
+    each('.rime-slider', function (e) { fillSlider(e); touchSlider(e); });
     each('[data-rime-menu]', function (e) { e.setAttribute('aria-haspopup', 'menu'); e.setAttribute('aria-expanded', 'false'); });
     each('.rime-menu:not([popover])', function (e) { e.setAttribute('popover', 'manual'); });
     each('[data-rime-toggle]', function (e) { if (!e.hasAttribute('aria-expanded')) e.setAttribute('aria-expanded', 'false'); });
@@ -974,7 +1000,7 @@
   root.toggleAttribute('data-rime-version-fixed', fixed);
 
   global.Rime = {
-    version: '1.5.0', refracts: chromium, set: set, get: get,
+    version: '1.5.1', refracts: chromium, set: set, get: get,
     reset: function () { try { localStorage.removeItem(STORE); } catch (e) {} },
     refresh: function (el) { scan(el || document.body); refreshAll(); },
     open: function (el) { openDialog(typeof el === 'string' ? document.querySelector(el) : el); },
