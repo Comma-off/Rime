@@ -1,4 +1,4 @@
-/*! Rime 1.4 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
+/*! Rime 1.5 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
     https://github.com/Comma-off/Rime */
 (function (global) {
   'use strict';
@@ -51,12 +51,17 @@
     return true;
   };
 
-  // Safety net: a device that can't keep up while glass moves gets a lighter frost, and in Chromium no live bend.
-  var slow = 0, lite = false;
+  // Quality. "light" is plain frost: no bending, no copies, nothing prepared in the background. Phones and
+  // tablets start there, and any device that can't keep up while glass moves is switched to it.
+  var touch = mq('(hover: none) and (pointer: coarse)').matches, slow = 0, lite = touch, quality = 'auto';
+  function setLite(on) {
+    if (on === lite && root.hasAttribute('data-rime-lite') === on) return;
+    lite = on; root.toggleAttribute('data-rime-lite', on); if (ready) setTimeout(function () { refreshAll(); bindSync(); }, 0);
+  }
   function pace(ms) {
-    if (lite || ms > 250) return;
-    slow = ms > 26 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 24) { lite = true; root.setAttribute('data-rime-lite', ''); if (chromium) setTimeout(refreshAll, 0); }
+    if (lite || quality !== 'auto' || ms > 250) return;
+    slow = ms > 38 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow > 20) setLite(true);
   }
 
   /* ===== Refraction: real lens maths baked into a displacement map ===== */
@@ -98,7 +103,7 @@
 
   var defs, filters = new Map(), uid = 0;
   function level() { return clamp(parseFloat(getComputedStyle(root).getPropertyValue('--rime-level')) || 0, 0, 1); }
-  function amount(f) { return f.base * cfg.refraction * (f.fixed ? 1 : 1.25 - .5 * level()); }
+  function amount(f) { return f.base * cfg.refraction * (1.25 - .5 * level()); }
   function rescale() { var seen = new Set(); filters.forEach(function (f) { if (!seen.has(f)) { seen.add(f); f.nodes.forEach(function (n) { n[0].setAttribute('scale', amount(f) * n[1]); }); } }); }
 
   // WebKit draws no feImage in CSS filters and won't use page content as a map. So its map is a coloured
@@ -117,7 +122,7 @@
   }
 
   // Returns a filter; f.ready resolves once the map is decoded, so nothing flashes.
-  function makeFilter(w, h, bezel, sd, fixed, split) {
+  function makeFilter(w, h, bezel, sd) {
     if (!defs) {
       var s = svgEl('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position:absolute;width:0;height:0;overflow:hidden' }, document.body);
       defs = svgEl('defs', {}, s);
@@ -130,8 +135,8 @@
       el = svgEl('filter', { id: id, x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' }, defs);
       svgEl('feImage', { href: url, x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'm' }, el);
     }
-    var f = { id: id, el: el, base: bezel * 1.9, fixed: fixed, users: 0, nodes: [] };
-    var d = split == null ? cfg.dispersion : split;
+    var f = { id: id, el: el, base: bezel * 1.9, users: 0, nodes: [] };
+    var d = cfg.dispersion;
     var disp = function (k, result) {
       (webkit ? [['SourceGraphic', 'mx', result + 'x'], [result + 'x', 'my', result]] : [['SourceGraphic', 'm', result]]).forEach(function (p) {
         f.nodes.push([svgEl('feDisplacementMap', { 'in': p[0], in2: p[1], xChannelSelector: 'R', yChannelSelector: 'G', result: p[2] }, el), k]);
@@ -157,7 +162,7 @@
     }
     state.key = null;
   }
-  function canRefract() { return cfg.refraction > 0 && !(lite && chromium) && !solid.matches && (chromium || !!document.querySelector('[data-rime-scene]')); }
+  function canRefract() { return cfg.refraction > 0 && !lite && !solid.matches && (chromium || !!document.querySelector('[data-rime-scene]')); }
 
   /* ===== Bending in Firefox and Safari =====
      They can't filter what is behind an element, only the element's own content. So glass over a
@@ -228,7 +233,7 @@
   var wanted = new Map();
   function mirror(el) {
     var f = wanted.get(el), m = mirrors.get(el);
-    if (!f || !el.isConnected || !el.offsetWidth || el.classList.contains('rime-lens') || el.closest('dialog')) return unmirror(el);
+    if (!f || !el.isConnected || !el.offsetWidth || el.closest('[data-rime-away]') || el.closest('dialog')) return unmirror(el);
     if (joined(el)) return pause(el);
     var b = centre(el), scene = sceneUnder(b);
     if (!scene) return unmirror(el);
@@ -249,7 +254,7 @@
   }
   function bend(el, f) {              // f: ready filter, or null for plain frost
     if (chromium) { if (f) el.style.setProperty('--rime-refract', 'url(#' + f.id + ') blur(.7px)'); else el.style.removeProperty('--rime-refract'); return; }
-    if (f) { wanted.set(el, f); mirror(el); } else { wanted.delete(el); unmirror(el); }
+    if (f) { wanted.set(el, f); placeAll(); } else { wanted.delete(el); unmirror(el); }
   }
   // Realigning a bent copy on every frame is too slow. While glass moves over its scene it shows plain
   // frost, which the browser does by itself; the bend comes back once it rests.
@@ -258,7 +263,13 @@
   function placeAll() {
     if (chromium || !wanted.size) return;
     clearTimeout(restTimer);
-    restTimer = setTimeout(function () { wanted.forEach(function (f, el) { mirror(el); }); }, 170);
+    restTimer = setTimeout(function () {       // one at a time, and any new movement stops the queue
+      var queue = Array.from(wanted.keys());
+      (function next() {
+        var t0 = performance.now(); while (queue.length && performance.now() - t0 < 5) mirror(queue.shift());
+        if (queue.length) restTimer = setTimeout(next, 30);
+      })();
+    }, 260);
   }
   function scrolled() { if (chromium || !wanted.size) return; mirrors.forEach(function (m, el) { if (isPinned(el)) pause(el); }); placeAll(); }
   var sceneTimer, sceneWatch = !chromium && new MutationObserver(function (list) {
@@ -273,6 +284,14 @@
   var sizes = global.ResizeObserver && new ResizeObserver(function (list) {
     list.forEach(function (e) { refract(e.target); });
   });
+  // Glass far off screen costs nothing: no blur, no copy. It wakes a little before it scrolls into view.
+  var sight = global.IntersectionObserver && new IntersectionObserver(function (list) {
+    list.forEach(function (e) {
+      e.target.toggleAttribute('data-rime-away', !e.isIntersecting && !!e.boundingClientRect.width);
+      if (!chromium && !e.isIntersecting) unmirror(e.target);
+    });
+    placeAll();
+  }, { rootMargin: '200px' });
   function refract(el) {
     var st = glass.get(el); if (!st) return;
     queueStack();
@@ -280,17 +299,16 @@
     var w = el.offsetWidth, h = el.offsetHeight;
     var off = !canRefract() || el.dataset.rimeRefract === 'off' || !w || !h;
     if (off) { bend(el, null); release(st); return; }
-    var lens = el.classList.contains('rime-lens');
     var r = getComputedStyle(el).borderTopLeftRadius;
     r = Math.min(/%/.test(r) ? parseFloat(r) / 100 * w : parseFloat(r) || 0, w / 2, h / 2);
-    var bezel = Math.max(6, Math.min(+el.dataset.rimeBezel || cfg.bezel, Math.min(w, h) / 2 * (lens ? .6 : .85)));
-    var key = [w, h, Math.round(r), Math.round(bezel), lens].join();
+    var bezel = Math.max(6, Math.min(+el.dataset.rimeBezel || cfg.bezel, Math.min(w, h) / 2 * .85));
+    var key = [w, h, Math.round(r), Math.round(bezel)].join();
     if (key === st.key) return;
     bend(el, null);
     st.timer = setTimeout(function () {                       // wait until resizing has stopped
       release(st);
       var f = filters.get(key);
-      if (!f) { f = makeFilter(w, h, bezel, function (x, y) { return sdRect(x, y, w / 2, h / 2, w, h, r); }, lens, lens ? .12 : null); if (lens) { f.base = bezel * 1.1; f.nodes.forEach(function (n) { n[0].setAttribute('scale', amount(f) * n[1]); }); } filters.set(key, f); }
+      if (!f) { f = makeFilter(w, h, bezel, function (x, y) { return sdRect(x, y, w / 2, h / 2, w, h, r); }); filters.set(key, f); }
       f.users++; st.key = key;
       f.ready.then(function () { if (st.key === key) bend(el, f); });
     }, 70);
@@ -298,13 +316,6 @@
   function refreshAll() {
     glass.forEach(function (st, el) { release(st); refract(el); });
     groups.forEach(function (g) { g.dirty(); });
-    thumbLens();
-  }
-  var thumb;
-  function thumbLens() {              // shared by every switch and slider thumb (fixed 39 x 24 size)
-    if (!chromium || !canRefract()) { root.style.removeProperty('--rime-thumb-refract'); return; }
-    if (!thumb) { thumb = makeFilter(39, 24, 9, function (x, y) { return sdRect(x, y, 19.5, 12, 39, 24, 12); }, true, .1); filters.set('thumb', thumb); }
-    thumb.ready.then(function () { root.style.setProperty('--rime-thumb-refract', 'url(#' + thumb.id + ')'); });
   }
 
   /* ===== Never glass on glass: whatever lies underneath goes flat ===== */
@@ -324,7 +335,7 @@
     stackQueued = false;
     var all = [], flat = [];
     var add = function (el, box, g) { var b = box.getBoundingClientRect(); if (b.width && b.bottom > 0 && b.top < innerHeight) all.push({ el: el, b: b, r: rank(el, g) }); else el.removeAttribute('data-rime-flat'); };
-    glass.forEach(function (st, el) { if (!el.classList.contains('rime-lens') && !groupOf(el)) add(el, el); });
+    glass.forEach(function (st, el) { if (!groupOf(el)) add(el, el); });
     groups.forEach(function (g, el) { add(el, g.layer, g); });
     all.forEach(function (lo) {
       var slack = lo.el.hasAttribute('data-rime-flat') ? 5 : 0;         // no flicker on the boundary
@@ -404,7 +415,7 @@
     var self = this;
     this.el = el; this.x = new Spring(0, 420, 32); this.w = new Spring(0, 420, 34);
     this.lens = document.createElement('div'); this.lens.className = 'rime-lens'; this.lens.setAttribute('aria-hidden', 'true');
-    el.appendChild(this.lens); track(this.lens);
+    el.appendChild(this.lens);
     this.isBar = el.classList.contains('rime-tabbar');
     var items = this.items(), links = items.some(function (i) { return i.tagName === 'A'; });
     this.links = links;
@@ -846,13 +857,14 @@
     if (o.level != null) root.style.setProperty('--rime-level', clamp(+o.level, 0, 1));
     if (o.frost != null) root.style.setProperty('--rime-frost', typeof o.frost === 'number' ? o.frost + 'px' : o.frost);
     if (o.accent) root.style.setProperty('--rime-accent', o.accent);
+    if (o.quality) { quality = o.quality; setLite(quality === 'light' || (quality === 'auto' && (touch || lite))); }
     var was = [cfg.refraction, cfg.dispersion, cfg.bezel].join();
     ['refraction', 'dispersion', 'bezel'].forEach(function (k) { if (o[k] != null) cfg[k] = +o[k]; });
     if (ready) { if (was !== [cfg.refraction, cfg.dispersion, cfg.bezel].join()) refreshAll(); else rescale(); bindSync(); queueAdapt(); }
     if (opts.save) try { localStorage.setItem(STORE, JSON.stringify(current)); } catch (e) {}
     emit(root, 'settings', get());
   }
-  function get() { return { theme: root.getAttribute('data-rime-theme') || 'auto', version: root.getAttribute('data-rime-version') || '27', level: level(), refraction: cfg.refraction, dispersion: cfg.dispersion, bezel: cfg.bezel, versionFixed: fixed, lite: lite }; }
+  function get() { return { theme: root.getAttribute('data-rime-theme') || 'auto', version: root.getAttribute('data-rime-version') || '27', level: level(), quality: quality, lite: lite, refraction: lite ? 0 : cfg.refraction, dispersion: cfg.dispersion, bezel: cfg.bezel, versionFixed: fixed }; }
   function fillSlider(i) { var a = +i.min || 0, b = i.max === '' ? 100 : +i.max; i.style.setProperty('--rime-value', (i.value - a) / (b - a) * 100); }
   function buildToggle(el) {           // <div data-rime-version-toggle></div>
     if (el.children.length) return;
@@ -877,7 +889,9 @@
     var t = e.target; if (!t.matches) return;
     if (t.matches('.rime-slider')) fillSlider(t);
     var k = t.dataset.rimeBind; if (!k) return;
-    var o = {}; o[k] = t.type === 'checkbox' ? +t.checked : t.value / (+t.max || 1); set(o, { save: true });
+    var o = {}; o[k] = t.type === 'checkbox' ? +t.checked : t.value / (+t.max || 1);
+    if (k === 'refraction' && o[k] && lite) o.quality = 'full';     // asked for by hand
+    set(o, { save: true });
   });
   document.addEventListener('rime:change', function (e) { var k = e.target.dataset.rimeBind; if (k) { var o = {}; o[k] = e.detail.value; set(o, { save: true }); } });
 
@@ -908,13 +922,13 @@
 
   /* ===== Start-up and dynamic content ===== */
   var ready = false;
-  function track(el) { if (!glass.has(el)) { glass.set(el, {}); if (sizes) sizes.observe(el); else refract(el); } }
+  function track(el) { if (!glass.has(el)) { glass.set(el, {}); if (sight) sight.observe(el); if (sizes) sizes.observe(el); else refract(el); } }
   function scan(n) {
     if (n.closest && n.closest('.rime-mirror')) return;
     var each = function (sel, fn) { [n].concat(qsa(sel, n)).forEach(function (e) { if (e.matches && e.matches(sel) && !e.closest('.rime-mirror')) fn(e); }); };
     each('[data-rime-scene]', watchScene);
     each('[data-rime-version-toggle]', buildToggle);
-    each('.rime-group', function (e) { if (!groups.has(e)) groups.set(e, new Group(e)); });
+    each('.rime-group', function (e) { if (!groups.has(e)) { groups.set(e, new Group(e)); if (sight) sight.observe(e); } });
     each('.rime', track);
     each('.rime-tabs', function (e) { if (!tabsets.has(e)) tabsets.set(e, new Tabs(e)); });
     each('.rime-slider', fillSlider);
@@ -925,15 +939,15 @@
   function unscan(n) {
     if (n.isConnected) return;
     [n].concat(qsa('*', n)).forEach(function (e) {
-      var st = glass.get(e); if (st) { clearTimeout(st.timer); bend(e, null); release(st); if (sizes) sizes.unobserve(e); glass.delete(e); }
+      var st = glass.get(e); if (st) { clearTimeout(st.timer); bend(e, null); release(st); if (sizes) sizes.unobserve(e); if (sight) sight.unobserve(e); glass.delete(e); }
       var g = groups.get(e); if (g) { if (g.f) { g.f.el.remove(); filters.delete(g.f.id); } bend(g.glass, null); if (g.ro) g.ro.disconnect(); g.layer.remove(); groups.delete(e); }
       var t = tabsets.get(e); if (t) { if (t.ro) t.ro.disconnect(); t.lens.remove(); tabsets.delete(e); }
     });
   }
   function start() {
     if (ready) return; ready = true;
-    root.setAttribute('data-rime-ready', ''); root.toggleAttribute('data-rime-refracts', chromium);
-    scan(document.body); thumbLens(); bindSync(); adapt();
+    root.setAttribute('data-rime-ready', ''); root.toggleAttribute('data-rime-refracts', chromium); root.toggleAttribute('data-rime-lite', lite);
+    scan(document.body); bindSync(); adapt();
     new MutationObserver(function (list) {
       var kids = false;
       list.forEach(function (m) {
@@ -960,7 +974,7 @@
   root.toggleAttribute('data-rime-version-fixed', fixed);
 
   global.Rime = {
-    version: '1.4.0', refracts: chromium, set: set, get: get,
+    version: '1.5.0', refracts: chromium, set: set, get: get,
     reset: function () { try { localStorage.removeItem(STORE); } catch (e) {} },
     refresh: function (el) { scan(el || document.body); refreshAll(); },
     open: function (el) { openDialog(typeof el === 'string' ? document.querySelector(el) : el); },

@@ -1,4 +1,4 @@
-/*! Rime 1.4 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
+/*! Rime 1.5 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
     https://github.com/Comma-off/Rime
     The whole look works from this file alone; rime.js adds refraction, merging and physics. */
 
@@ -75,13 +75,16 @@
     inset calc(var(--_lx) * -1) calc(var(--_ly) * -1) 1.6px -.4px var(--_hi);
 }
 
-/* set by rime.js when a device drops frames */
-[data-rime-lite] .rime::before { -webkit-backdrop-filter: blur(calc(var(--_blur) * .6)); backdrop-filter: blur(calc(var(--_blur) * .6)); }
-[data-rime-lite] .rime-lens[data-active] { backdrop-filter: none; }
+/* light quality: phones, tablets and devices that drop frames */
+[data-rime-lite] { --rime-frost: 10px; }
+[data-rime-lite] .rime::before { box-shadow: 0 4px 16px -4px var(--_shade); }
+
+/* off screen */
+.rime.rime[data-rime-away]::before, .rime-group[data-rime-away] .rime-group__glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* light under the finger */
 .rime-glow { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
-.rime-glow > i { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; opacity: 0; will-change: transform, opacity; background: radial-gradient(circle closest-side, rgb(255 255 255 / .5), transparent); }
+.rime-glow > i { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; opacity: 0; will-change: transform, opacity; background: radial-gradient(circle closest-side, light-dark(rgb(255 255 255 / .5), rgb(255 255 255 / .13)), transparent); }
 
 /* The iOS 26 recipe: no dark edge, softer highlight, less diffusion */
 [data-rime-version="26"] :is(.rime, .rime-group__glass) {
@@ -164,7 +167,7 @@ html:not([data-rime-ready]) .rime-interactive:active { scale: 1.05; }
 /* Controls are for pressing, not for selecting their labels */
 .rime-interactive, .rime-group, .rime-bar, .rime-row, .rime-menu, .rime-slider, .rime-switch { user-select: none; -webkit-user-select: none; }
 /* set by rime.js while a control is held, so the drag can't select the rest of the page */
-[data-rime-holding], [data-rime-holding] * { user-select: none !important; -webkit-user-select: none !important; }
+[data-rime-holding] { user-select: none !important; -webkit-user-select: none !important; }
 
 /* ---------- Bars ---------- */
 .rime-bar { display: inline-flex; align-items: center; gap: 2px; padding: 4px; }
@@ -201,25 +204,12 @@ html:not([data-rime-ready]) .rime-interactive:active { scale: 1.05; }
 html:not([data-rime-ready]) .rime-tabs > :is([data-selected], [aria-current], [aria-selected="true"], [aria-checked="true"]) { background: var(--rime-fill); }
 .rime-tabbar[data-min] > :is(a, button):not([data-selected]) { min-width: 0; max-width: 0; padding: 0; opacity: 0; overflow: hidden; pointer-events: none; }
 
-/* The travelling lens: a quiet pill at rest, clear glass while it moves */
+/* The selection pill. The bar is the glass, so the pill never is: Apple asks for fills on top of glass */
 .rime-lens {
-  --rime-refract: ; will-change: transform;
   position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 999px; pointer-events: none;
-  background: var(--rime-fill);
-  transition: top .28s var(--rime-ease), bottom .28s var(--rime-ease), background .2s, box-shadow .2s;
+  background: var(--rime-fill); transition: background .2s;
 }
-.rime-lens::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .2s;
-  box-shadow: inset .8px 1.1px 1px -.2px #fff, inset -.8px -1.1px 1px -.2px #fff, inset 0 0 2px .3px rgb(255 255 255 / .4);
-}
-.rime-lens[data-active] {
-  top: -5px; bottom: -5px;
-  background: light-dark(rgb(255 255 255 / .16), rgb(255 255 255 / .07));
-  box-shadow: 0 0 0 .5px light-dark(rgb(15 25 45 / .22), rgb(0 0 0 / .5)), 0 6px 18px rgb(0 0 0 / .16), inset 0 0 8px rgb(0 0 0 / .08);
-}
-.rime-lens[data-active]::after { opacity: 1; }
-/* only where the browser can bend it live; elsewhere a backdrop filter here would cost a lot and show nothing */
-[data-rime-refracts] .rime-lens[data-active] { backdrop-filter: blur(.4px) var(--rime-refract,) saturate(1.2); }
+.rime-lens[data-active] { will-change: transform; background: light-dark(rgb(60 70 90 / .2), rgb(200 215 240 / .26)); }
 
 /* ---------- Switch:  <input type="checkbox" role="switch" class="rime-switch"> ---------- */
 .rime-switch {
@@ -237,7 +227,6 @@ html:not([data-rime-ready]) .rime-tabs > :is([data-selected], [aria-current], [a
 .rime-switch:checked::before { translate: 21px; }
 .rime-switch:active::before {
   scale: 1.32 1.45; background: rgb(255 255 255 / .22);
-  -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px) var(--rime-thumb-refract,);
   box-shadow: 0 0 0 .5px rgb(10 20 40 / .28), 0 5px 14px rgb(0 0 0 / .2), inset 0 1px 1px #fff, inset 0 -1px 1px rgb(255 255 255 / .85);
 }
 .rime-switch:disabled { opacity: .4; pointer-events: none; }
@@ -269,7 +258,6 @@ html:not([data-rime-ready]) .rime-tabs > :is([data-selected], [aria-current], [a
 }
 .rime-slider:active::-webkit-slider-thumb {
   scale: 1.32 1.45; background: rgb(255 255 255 / .22);
-  -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px) var(--rime-thumb-refract,);
   box-shadow: 0 0 0 .5px rgb(10 20 40 / .28), 0 5px 14px rgb(0 0 0 / .2), inset 0 1px 1px #fff, inset 0 -1px 1px rgb(255 255 255 / .85);
 }
 .rime-slider:active::-moz-range-thumb { scale: 1.32 1.45; background: rgb(255 255 255 / .55); }
@@ -361,7 +349,6 @@ dialog.rime::backdrop { background: rgb(5 12 25 / .26); animation: rime-fade .3s
   backdrop-filter: blur(var(--_blur)) var(--rime-refract,) saturate(var(--_sat)); }
 .rime-group__glass + svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .rime-group[data-rime-moving] svg.rime-group__glass g { display: none; }   /* inner shading waits until it rests */
-[data-rime-lite] .rime-group__glass { -webkit-backdrop-filter: blur(calc(var(--_blur) * .6)); backdrop-filter: blur(calc(var(--_blur) * .6)); }
 .rime-group [data-rime-drag] { touch-action: none; cursor: grab; }
 .rime-group [data-rime-drag]:active { cursor: grabbing; }
 .rime [hidden], .rime-group > [hidden] { display: none !important; }
