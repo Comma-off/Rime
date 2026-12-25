@@ -1,19 +1,54 @@
-# Rime
+<div align="center">
 
-Frosted liquid glass for the web, modelled on the material in iOS 26 and iOS 27. Light and dark themes. No build step, no dependencies, no requests to other servers.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/banner-dark.webp">
+  <img src=".github/images/banner-light.webp" alt="Rime, frosted liquid glass over a snowy lake with red cabins" width="100%">
+</picture>
+
+<h3>Frosted liquid glass for any website, in two files</h3>
+
+Modelled on the material in iOS 26 and iOS 27, with light and dark themes.<br>
+No build step, no dependencies, no requests to other servers.
+
+[Install](#install) &nbsp;&nbsp; [Components](#components) &nbsp;&nbsp; [Settings](#settings) &nbsp;&nbsp; [Browser support](#browser-support) &nbsp;&nbsp; [Examples](#try-it)
+
+</div>
+
+## What you get
+
+- **Real refraction.** Light bends at the edges, calculated with lens maths, on top of an adjustable frost.
+- **Liquid motion.** Glass swells under a finger, neighbours merge like droplets, and the tab bar carries a moving lens.
+- **Both styles.** Fix iOS 26 or iOS 27 for your site, or give visitors a toggle.
+- **Themes that adapt.** Light, dark or automatic, for the page, a section, or whatever is behind the glass.
+- **Ready components.** Tab bars, switches, sliders, menus, sheets, alerts, toasts and more.
+- **Accessible.** It follows the visitor's settings for transparency, contrast and motion.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/controls-dark.webp">
+  <img src=".github/images/controls-light.webp" alt="Rime buttons, a segmented control, a search field, switches and a slider over a knitted pattern" width="100%">
+</picture>
 
 ## Install
 
-Upload `rime.css` and `rime.js` to your server and link them in `<head>`:
+Copy [`rime.min.css`](rime.min.css) and [`rime.min.js`](rime.min.js) to your site and link them in `<head>`:
 
 ```html
-<link rel="stylesheet" href="rime.css">
-<script src="rime.js"></script>
+<link rel="stylesheet" href="rime.min.css">
+<script src="rime.min.js"></script>
 ```
 
-The `.min` versions behave identically. Everything else in this repository is the demo and examples; you don't need to upload it.
+Then add a class:
 
-`rime.css` also works alone: you get the frosted material, themes, buttons, switches, cards and fields. `rime.js` adds edge refraction, merging, the moving tab lens, press physics, menus, sheets, alerts and toasts.
+```html
+<button class="rime rime-button rime-interactive">Save</button>
+```
+
+That's all. Everything else in this repository is the readable source, the demo and the examples.
+
+> [!TIP]
+> To bend light in Safari and Firefox too, add `data-rime-scene` to the section behind your glass. [How it works](#bending-in-safari-and-firefox)
+
+`rime.css` also works without the script: you keep the frost, themes, buttons, switches, cards and fields.
 
 ## Try it
 
@@ -24,10 +59,6 @@ Open `index.html` in a browser; no server needed. `examples/` has three small pa
 | [`toggle.html`](examples/toggle.html) | Visitors choose iOS 26 or 27 |
 | [`always-26.html`](examples/always-26.html) | Fixed to iOS 26 by the site |
 | [`always-27.html`](examples/always-27.html) | Fixed to iOS 27 by the site |
-
-To put the demo online with GitHub Pages: Settings, Pages, deploy from branch `main`, folder `/ (root)`.
-
-After editing `rime.css` or `rime.js`, rebuild the `.min` files with `npm install && npm run build`.
 
 ## The material
 
@@ -56,19 +87,6 @@ Follows the system by default. Force one with `data-rime-theme="light"`, `"dark"
 
 `data-rime-adaptive` on a glass element makes it switch to suit what is behind it. It reads background colours and same-origin `<img>`s. For CSS background images and video, mark the section with `data-rime-backdrop="dark"` or `"light"`.
 
-## Settings
-
-CSS variables, for the page or any element:
-
-| Variable | Default | |
-|---|---|---|
-| `--rime-level` | `.5` | 0 clear to 1 tinted, like the iOS 27 slider |
-| `--rime-frost` | `14px` | Blur. Scales with the level, never reaches zero |
-| `--rime-radius` | `26px` | Cards, menus, sidebars |
-| `--rime-accent` | blue | Tint, sliders, focus rings |
-| `--rime-light-angle` | `145deg` | Direction of the highlight |
-| `--rime-page` | white / black | Page colour, used by the scroll edge |
-
 ## iOS 26 or iOS 27 style
 
 iOS 27 adds a dark edge, brighter highlights and stronger diffusion. iOS 26 is softer. Decide who chooses:
@@ -93,7 +111,115 @@ Put `data-rime-version-only` on a label or row around the toggle to hide it too 
 
 The style can't be detected from the visitor's device; choose it with one of the options above.
 
-## More settings
+## Components
+
+<details>
+<summary><b>Tab bar</b></summary>
+
+Use `<a>` for pages, or `<button aria-controls="panel-id">` for panels. `data-rime-minimize` shrinks the bar while scrolling down.
+
+```html
+<nav class="rime rime-tabs rime-tabbar" data-rime-minimize>
+  <a href="/" data-selected><svg>…</svg>Home</a>
+  <a href="/search"><svg>…</svg>Search</a>
+</nav>
+```
+
+</details>
+
+<details>
+<summary><b>Segmented control</b></summary>
+
+The same as a tab bar, without `rime-tabbar`.
+
+```html
+<div class="rime rime-tabs"><button>Day</button><button data-selected>Week</button></div>
+```
+
+</details>
+
+<details>
+<summary><b>Switch, slider, search field and toolbar</b></summary>
+
+```html
+<input type="checkbox" role="switch" class="rime-switch">
+<input type="range" class="rime-slider">
+<label class="rime rime-field"><input type="search" placeholder="Search"></label>
+<div class="rime rime-bar"><button class="rime-button rime-button--icon">…</button></div>
+```
+
+</details>
+
+<details>
+<summary><b>Menu</b></summary>
+
+```html
+<button class="rime rime-button" data-rime-menu="#more">More</button>
+<div class="rime rime-menu" id="more"><button class="rime-menu__item" data-value="copy">Copy</button></div>
+```
+
+</details>
+
+<details>
+<summary><b>Sheet</b></summary>
+
+Drag it to resize or dismiss.
+
+```html
+<button data-rime-open="#sheet">Open</button>
+<dialog class="rime rime-sheet" id="sheet" data-detents="medium large">
+  <div class="rime-sheet__body">… <button data-rime-close>Done</button></div>
+</dialog>
+```
+
+</details>
+
+<details>
+<summary><b>Merging group</b></summary>
+
+`data-spacing` is the distance at which shapes join. `data-rime-drag` lets people move one, and `data-rime-drag="return"` makes it spring back.
+
+```html
+<div class="rime-group" id="tools" data-spacing="30">
+  <button class="rime rime-button" data-rime-toggle="#tools">+</button>
+  <button class="rime rime-button" data-rime-extra hidden>Pencil</button>
+</div>
+```
+
+</details>
+
+<details>
+<summary><b>Scroll edge</b></summary>
+
+Soft by default. Add `rime-edge--hard`, `rime-edge--uniform` (iOS 27) or `rime-edge--bottom`.
+
+```html
+<div class="rime-edge rime-edge--uniform"></div>
+```
+
+</details>
+
+<details>
+<summary><b>Layered app icon</b></summary>
+
+```html
+<span class="rime-icon" style="background:linear-gradient(#4aa3ff,#0a5cff)"><svg>…</svg></span>
+```
+
+</details>
+
+## Settings
+
+CSS variables, for the page or any element:
+
+| Variable | Default | |
+|---|---|---|
+| `--rime-level` | `.5` | 0 clear to 1 tinted, like the iOS 27 slider |
+| `--rime-frost` | `14px` | Blur. Scales with the level, never reaches zero |
+| `--rime-radius` | `26px` | Cards, menus, sidebars |
+| `--rime-accent` | blue | Tint, sliders, focus rings |
+| `--rime-light-angle` | `145deg` | Direction of the highlight |
+| `--rime-page` | white / black | Page colour, used by the scroll edge |
 
 From JavaScript: `Rime.set({ theme, level, version, frost, accent, refraction, dispersion, bezel }, { save: true })`. Saved settings are restored on the next visit. `Rime.reset()` forgets them. `refraction` is a strength (0 is off, 1 is normal).
 
@@ -106,48 +232,6 @@ Controls can be bound without any code:
   <button data-value="light">Light</button>
   <button data-value="dark">Dark</button>
 </div>
-```
-
-## Components
-
-```html
-<!-- Tab bar. Use <a> for pages or <button aria-controls="panel-id"> for panels.
-     data-rime-minimize shrinks it while scrolling down. -->
-<nav class="rime rime-tabs rime-tabbar" data-rime-minimize>
-  <a href="/" data-selected><svg>…</svg>Home</a>
-  <a href="/search"><svg>…</svg>Search</a>
-</nav>
-
-<!-- Segmented control: the same without rime-tabbar -->
-<div class="rime rime-tabs"><button>Day</button><button data-selected>Week</button></div>
-
-<input type="checkbox" role="switch" class="rime-switch">
-<input type="range" class="rime-slider">
-<label class="rime rime-field"><input type="search" placeholder="Search"></label>
-<div class="rime rime-bar"><button class="rime-button rime-button--icon">…</button></div>
-
-<!-- Menu -->
-<button class="rime rime-button" data-rime-menu="#more">More</button>
-<div class="rime rime-menu" id="more"><button class="rime-menu__item" data-value="copy">Copy</button></div>
-
-<!-- Sheet: drag to resize or dismiss -->
-<button data-rime-open="#sheet">Open</button>
-<dialog class="rime rime-sheet" id="sheet" data-detents="medium large">
-  <div class="rime-sheet__body">… <button data-rime-close>Done</button></div>
-</dialog>
-
-<!-- Merging group. data-spacing is the distance at which shapes join.
-     data-rime-drag lets people move one; "return" makes it spring back. -->
-<div class="rime-group" id="tools" data-spacing="30">
-  <button class="rime rime-button" data-rime-toggle="#tools">+</button>
-  <button class="rime rime-button" data-rime-extra hidden>Pencil</button>
-</div>
-
-<!-- Scroll edge: soft by default, or rime-edge--hard / rime-edge--uniform (iOS 27) / rime-edge--bottom -->
-<div class="rime-edge rime-edge--uniform"></div>
-
-<!-- Layered app icon -->
-<span class="rime-icon" style="background:linear-gradient(#4aa3ff,#0a5cff)"><svg>…</svg></span>
 ```
 
 ## JavaScript
@@ -200,6 +284,15 @@ Tested in Chromium, Firefox 162 and WebKitGTK 2.52 (Safari's engine, on Linux). 
 - **Content Security Policy:** allow `img-src data:` and inline styles.
 - **Accessibility:** follows the visitor's settings for reduced transparency, more contrast, reduced motion and forced colours.
 - **Not covered:** content extending behind sidebars, and glass inside shadow DOM.
+
+## Development
+
+Edit `rime.css` and `rime.js`, then rebuild the `.min` files:
+
+```sh
+npm install
+npm run build
+```
 
 ## Licence
 
