@@ -1,0 +1,186 @@
+# Rime
+
+Frosted liquid glass for the web, modelled on the material in iOS 26 and iOS 27. Light and dark themes. No build step, no dependencies, no requests to other servers.
+
+## Install
+
+Upload `rime.css` and `rime.js` to your server and link them in `<head>`:
+
+```html
+<link rel="stylesheet" href="rime.css">
+<script src="rime.js"></script>
+```
+
+The `.min` versions behave identically. Everything else in this repository is the demo and examples; you don't need to upload it.
+
+`rime.css` also works alone: you get the frosted material, themes, buttons, switches, cards and fields. `rime.js` adds edge refraction, merging, the moving tab lens, press physics, menus, sheets, alerts and toasts.
+
+## Try it
+
+Open `index.html` in a browser; no server needed. `examples/` has three small pages to copy from:
+
+| Page | Style |
+|---|---|
+| [`toggle.html`](examples/toggle.html) | Visitors choose iOS 26 or 27 |
+| [`always-26.html`](examples/always-26.html) | Fixed to iOS 26 by the site |
+| [`always-27.html`](examples/always-27.html) | Fixed to iOS 27 by the site |
+
+To put the demo online with GitHub Pages: Settings, Pages, deploy from branch `main`, folder `/ (root)`.
+
+After editing `rime.css` or `rime.js`, rebuild the `.min` files with `npm install && npm run build`.
+
+## The material
+
+```html
+<div class="rime rime-card">A panel</div>
+<button class="rime rime-button rime-interactive">Save</button>
+<button class="rime rime--tint rime-button rime-interactive">Buy</button>
+```
+
+| Class | What it does |
+|---|---|
+| `rime` | The glass. Capsule-shaped by default |
+| `rime--clear` | More see-through, for photos and video |
+| `rime--tint` | Coloured with `--rime-tint`, or the accent colour |
+| `rime--identity` | Turns the glass off, keeps the layout |
+| `rime--grain` | Adds a fine frosted grain |
+| `rime-rect`, `rime-circle`, `rime-capsule` | Shape |
+| `rime-concentric` | Corners that follow the parent's; set `--rime-pad` to its padding |
+| `rime-interactive` | Swells, stretches and lights up when pressed |
+
+Inside glass, use `rime-button--quiet` or `rime-button--solid` rather than more glass.
+
+## Themes
+
+Follows the system by default. Force one with `data-rime-theme="light"`, `"dark"` or `"auto"` on `<html>` or on any section. If your site has only a light design, set `light`.
+
+`data-rime-adaptive` on a glass element makes it switch to suit what is behind it. It reads background colours and same-origin `<img>`s. For CSS background images and video, mark the section with `data-rime-backdrop="dark"` or `"light"`.
+
+## Settings
+
+CSS variables, for the page or any element:
+
+| Variable | Default | |
+|---|---|---|
+| `--rime-level` | `.5` | 0 clear to 1 tinted, like the iOS 27 slider |
+| `--rime-frost` | `14px` | Blur. Scales with the level, never reaches zero |
+| `--rime-radius` | `26px` | Cards, menus, sidebars |
+| `--rime-accent` | blue | Tint, sliders, focus rings |
+| `--rime-light-angle` | `145deg` | Direction of the highlight |
+| `--rime-page` | white / black | Page colour, used by the scroll edge |
+
+## iOS 26 or iOS 27 style
+
+iOS 27 adds a dark edge, brighter highlights and stronger diffusion. iOS 26 is softer. Decide who chooses:
+
+**Your site decides.** The style is fixed. Saved choices are ignored and any toggle hides itself.
+
+```html
+<html data-rime-version="26">
+```
+
+**The visitor decides.** Put a toggle anywhere; the choice is remembered. Leave the attributes off `<html>` to start on iOS 27, or set another starting point with `data-rime-version-choice`:
+
+```html
+<html data-rime-version="26" data-rime-version-choice>
+…
+<div class="rime" data-rime-version-toggle></div>
+```
+
+Put `data-rime-version-only` on a label or row around the toggle to hide it too when the style is fixed.
+
+**Your code decides**, for example from a CMS setting: `Rime.set({ version: '26' }, { force: true })`. Without `force` it only sets the current choice, and does nothing if the style is fixed. `Rime.get().versionFixed` tells you which case applies.
+
+The style can't be detected from the visitor's device; choose it with one of the options above.
+
+## More settings
+
+From JavaScript: `Rime.set({ theme, level, version, frost, accent, refraction, dispersion, bezel }, { save: true })`. Saved settings are restored on the next visit. `Rime.reset()` forgets them. `refraction` is a strength (0 is off, 1 is normal).
+
+Controls can be bound without any code:
+
+```html
+<input class="rime-slider" type="range" max="100" data-rime-bind="level">
+<div class="rime rime-tabs" data-rime-bind="theme">
+  <button data-value="auto">Auto</button>
+  <button data-value="light">Light</button>
+  <button data-value="dark">Dark</button>
+</div>
+```
+
+## Components
+
+```html
+<!-- Tab bar. Use <a> for pages or <button aria-controls="panel-id"> for panels.
+     data-rime-minimize shrinks it while scrolling down. -->
+<nav class="rime rime-tabs rime-tabbar" data-rime-minimize>
+  <a href="/" data-selected><svg>…</svg>Home</a>
+  <a href="/search"><svg>…</svg>Search</a>
+</nav>
+
+<!-- Segmented control: the same without rime-tabbar -->
+<div class="rime rime-tabs"><button>Day</button><button data-selected>Week</button></div>
+
+<input type="checkbox" role="switch" class="rime-switch">
+<input type="range" class="rime-slider">
+<label class="rime rime-field"><input type="search" placeholder="Search"></label>
+<div class="rime rime-bar"><button class="rime-button rime-button--icon">…</button></div>
+
+<!-- Menu -->
+<button class="rime rime-button" data-rime-menu="#more">More</button>
+<div class="rime rime-menu" id="more"><button class="rime-menu__item" data-value="copy">Copy</button></div>
+
+<!-- Sheet: drag to resize or dismiss -->
+<button data-rime-open="#sheet">Open</button>
+<dialog class="rime rime-sheet" id="sheet" data-detents="medium large">
+  <div class="rime-sheet__body">… <button data-rime-close>Done</button></div>
+</dialog>
+
+<!-- Merging group. data-spacing is the distance at which shapes join.
+     data-rime-drag lets people move one; "return" makes it spring back. -->
+<div class="rime-group" id="tools" data-spacing="30">
+  <button class="rime rime-button" data-rime-toggle="#tools">+</button>
+  <button class="rime rime-button" data-rime-extra hidden>Pencil</button>
+</div>
+
+<!-- Scroll edge: soft by default, or rime-edge--hard / rime-edge--uniform (iOS 27) / rime-edge--bottom -->
+<div class="rime-edge rime-edge--uniform"></div>
+
+<!-- Layered app icon -->
+<span class="rime-icon" style="background:linear-gradient(#4aa3ff,#0a5cff)"><svg>…</svg></span>
+```
+
+## JavaScript
+
+```js
+await Rime.alert({ title: 'Delete?', message: 'You can’t undo this.',
+  actions: [{ label: 'Cancel', value: '' }, { label: 'Delete', value: 'yes', primary: true }] }); // 'yes' or null
+Rime.toast('Saved');
+Rime.open('#sheet');  Rime.close('#sheet');
+Rime.select(tabs, 'week');
+Rime.morph(group, () => { extra.hidden = false; });   // animate any change to a group
+Rime.trackLight();    // highlights follow the mouse or phone tilt; call from a tap on iPhone
+```
+
+Events, all bubbling: `rime:change` (tabs, `detail.value`), `rime:select` (menu items), `rime:toggle` (groups), `rime:settings`, `rime:ready`.
+
+Elements added later are picked up automatically, so it works with React, Vue and similar.
+
+## Browser support
+
+| | Frost, themes, components, merging | Light bending at the edges |
+|---|---|---|
+| Chrome, Edge, Opera, Android (Chromium) | Yes | Yes |
+| Safari, every browser on iPhone, Firefox | Yes | No; keeps the blur, dark edge and highlight |
+
+Those browsers don't draw SVG filters inside `backdrop-filter`, which is the only way for a page to bend what is behind an element. `Rime.refracts` tells you which case you are in. Needs a browser from about mid-2024 or later (`light-dark()`).
+
+## Good to know
+
+- **Parents:** `opacity`, `filter`, `mask` or `mix-blend-mode` on an ancestor cuts the glass off from the page behind it. This is a CSS rule. Fade the content, not the wrapper.
+- **Speed:** blur costs GPU time. Keep glass for controls and navigation, as Apple advises, rather than every card in a long list.
+- **Content Security Policy:** allow `img-src data:` and inline styles.
+- **Accessibility:** follows the visitor's settings for reduced transparency, more contrast, reduced motion and forced colours.
+- **Not covered:** content extending behind sidebars, and glass inside shadow DOM.
+
+An independent project, not affiliated with Apple. It contains no Apple code, icons or fonts. The demo font, Familjen Grotesk, is under the SIL Open Font License.

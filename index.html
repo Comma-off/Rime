@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rime: frosted liquid glass for the web</title>
+<meta name="description" content="Two files that add frosted liquid glass to any website, in light and dark.">
+<link rel="stylesheet" href="rime.css">
+<script src="rime.js"></script>
+<style>
+@font-face { font-family: Familjen; src: url(demo/familjen-grotesk.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+:root {
+  --rime-accent: light-dark(#c02f1a, #e2503a); --rime-page: light-dark(#eaf1f7, #0c1a2e);
+  --ink: light-dark(#10233b, #e8f0f9); --ink-2: light-dark(#45596f, #a5b8cd);
+}
+a { color: inherit; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 17px/1.55 Familjen, system-ui, sans-serif; background: var(--rime-page); color: var(--ink); padding-bottom: 120px; }
+button, input { font-family: inherit; }
+h2 { font-size: clamp(30px, 4.4vw, 50px); line-height: 1.05; letter-spacing: -.025em; margin: 0 0 14px; font-weight: 700; }
+h3 { font-size: 19px; margin: 0 0 14px; line-height: 1.25; }
+p { margin: 0 0 1em; max-width: 62ch; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.lede { color: var(--ink-2); }
+
+.scene { background: url(demo/day.webp) center 62% / cover; position: relative; }
+.knit { background: url(demo/knit-day.webp) center / 176px auto; position: relative; }
+.is-dark .scene { background-image: url(demo/night.webp); }
+.is-dark .knit { background-image: url(demo/knit-night.webp); }
+
+.hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 0 128px; color: #fff; overflow: clip; }
+.hero h1 { pointer-events: none; margin: 0; font-size: clamp(130px, 31vw, 470px); line-height: .74; letter-spacing: -.065em; font-weight: 700; margin-left: -.035em; }
+.hero .stage { position: relative; padding: 9vh 0 5vh; }
+.hero .pucks { position: absolute; left: 50%; top: 50%; translate: -50% -46%; gap: 44px; color: inherit; }
+.puck { width: clamp(84px, 13vw, 168px); height: clamp(84px, 13vw, 168px); display: grid; place-items: center; }
+.puck--wide { width: clamp(150px, 24vw, 330px); border-radius: 999px; font-weight: 600; font-size: clamp(15px, 1.5vw, 20px); }
+.hero .foot { display: grid; grid-template-columns: 1fr 400px; gap: 40px; align-items: end; }
+.hero .foot h2 { font-size: clamp(26px, 3.2vw, 42px); max-width: 21ch; color: light-dark(#0f2a45, #fff); margin: 0; }
+.level { display: grid; gap: 6px; }
+.level .ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--rime-label-2); }
+.head { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; }
+
+section.block { padding: 110px 0 0; }
+.board { border-radius: 40px; padding: clamp(18px, 4vw, 48px); margin-top: 34px; }
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 22px; align-items: start; }
+.c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+.flow { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.stack { display: grid; gap: 18px; justify-items: start; }
+.board--scene { min-height: 470px; display: flex; flex-direction: column; justify-content: flex-end; gap: 22px; }
+.fill { width: 100%; }
+pre { margin: 0; padding: 24px 26px; border-radius: 24px; background: light-dark(#d9e5ef, #14263f); overflow: auto; font: 14.5px/1.65 ui-monospace, Consolas, monospace; tab-size: 2; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
+.how { display: grid; grid-template-columns: 5fr 7fr; gap: 26px 56px; margin-top: 40px; }
+.how > * { min-width: 0; }
+.dock { position: fixed; z-index: 20; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; width: max-content; max-width: calc(100vw - 24px); }
+.photo { display: block; width: 100%; height: 190px; border-radius: 20px; background: url(demo/day.webp) 78% 60% / 1100px; margin: 0 0 16px; }
+.is-dark .photo { background-image: url(demo/night.webp); }
+@media (max-width: 860px) {
+  .c4, .c5, .c7, .c8 { grid-column: span 12; }
+  .hero .foot, .how { grid-template-columns: 1fr; }
+  .rime-tabbar > :is(a, button) { min-width: 66px; padding: 0 6px; }
+  .hide-s { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero scene" id="top" data-rime-backdrop="auto">
+  <div class="wrap head">
+    <div class="rime rime-tabs" data-rime-bind="theme" aria-label="Theme">
+      <button data-value="auto">Auto</button><button data-value="light">Light</button><button data-value="dark">Dark</button>
+    </div>
+    <span class="rime-spacer"></span>
+    <a class="rime rime--tint rime-button rime-interactive hide-s" href="#install">Add it to your site</a>
+  </div>
+  <div class="wrap stage">
+    <h1>Rime</h1>
+    <div class="rime-group pucks" data-spacing="70">
+      <div class="rime rime-interactive rime-capsule puck puck--wide" data-rime-drag>Drag me</div>
+      <div class="rime rime-interactive rime-circle puck" data-rime-drag aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="wrap foot">
+    <h2>Frosted liquid glass for any website, in two files.</h2>
+    <div class="rime rime-card level">
+      <label for="level"><strong>Glass</strong></label>
+      <input class="rime-slider" id="level" type="range" min="0" max="100" data-rime-bind="level">
+      <div class="ends"><span>Clear</span><span>Tinted</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="block" id="controls">
+  <div class="wrap">
+    <h2>Controls</h2>
+    <p class="lede">Press, hold and drag. Glass swells under your finger, and the pill in a tab bar or segmented control becomes a lens while it travels.</p>
+  </div>
+  <div class="wrap"><div class="board knit">
+    <div class="grid">
+      <div class="c7 stack">
+        <div class="flow">
+          <button class="rime rime-button rime-interactive">Regular</button>
+          <button class="rime rime--clear rime-button rime-interactive">Clear</button>
+          <button class="rime rime--tint rime-button rime-interactive">Tinted</button>
+          <button class="rime rime-button rime-button--icon rime-interactive" aria-label="Favourite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg></button>
+        </div>
+        <div class="rime rime-tabs" aria-label="Season">
+          <button>Autumn</button><button data-selected>Winter</button><button>Spring</button>
+        </div>
+        <label class="rime rime-field fill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input type="search" placeholder="Search patterns" aria-label="Search patterns"></label>
+      </div>
+      <div class="c5 rime rime-card">
+        <label class="rime-row"><span>Bend light at the edges</span><input type="checkbox" role="switch" class="rime-switch" data-rime-bind="refraction"></label>
+        <label class="rime-row"><span>Colour fringing</span><input type="checkbox" role="switch" class="rime-switch" id="fringe"></label>
+        <div class="rime-row" data-rime-version-only><span id="vl">Style</span>
+          <div data-rime-version-toggle aria-labelledby="vl"></div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="block" id="merge">
+  <div class="wrap">
+    <h2>Merging</h2>
+    <p class="lede">Neighbours in a group flow into one shape, like water drops. Open the cluster, or pull the round button away.</p>
+    <div class="board scene board--scene">
+      <div class="rime-group" id="tools" data-spacing="30" style="align-self:center">
+        <button class="rime rime-button rime-button--icon rime-interactive" style="width:60px;height:60px" data-rime-toggle="#tools" aria-label="More tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="rime rime-button rime-interactive" style="height:60px" data-rime-extra hidden>Pencil</button>
+        <button class="rime rime-button rime-interactive" style="height:60px" data-rime-extra hidden>Marker</button>
+        <button class="rime rime-button rime-button--icon rime-interactive" style="width:60px;height:60px" data-rime-drag="return" aria-label="Pull me away"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9.5 5.5 12 3l2.5 2.500M9.5 18.5 12 21l2.5-2.500M5.5 9.5 3 12l2.5 2.500M18.5 9.5 21 12l-2.5 2.5"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="layers">
+  <div class="wrap">
+    <h2>Menus, sheets and alerts</h2>
+    <p class="lede">A menu grows out of its button. A sheet can be dragged taller, or thrown down to close.</p>
+    <div class="board knit"><div class="flow">
+      <button class="rime rime-button rime-interactive" data-rime-menu="#menu">Open menu</button>
+      <button class="rime rime-button rime-interactive" data-rime-open="#sheet">Open sheet</button>
+      <button class="rime rime-button rime-interactive" id="ask">Show alert</button>
+      <button class="rime rime-button rime-interactive" id="say">Show toast</button>
+      <div class="rime rime-bar rime-interactive" role="group" aria-label="Edit">
+        <button class="rime-button rime-button--icon" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
+        <button class="rime-button rime-button--icon" aria-label="Redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
+      </div>
+    </div><div style="height:230px"></div></div>
+  </div>
+</section>
+
+<section class="block" id="install">
+  <div class="wrap">
+    <h2>Put it on your site</h2>
+    <div class="how">
+      <div><h3>Upload two files and link them</h3><p class="lede">Copy <code>rime.css</code> and <code>rime.js</code> next to your page. They request nothing from any other server.</p></div>
+      <pre><code>&lt;link rel="stylesheet" href="rime.css"&gt;
+&lt;script src="rime.js"&gt;&lt;/script&gt;</code></pre>
+      <div><h3>Add a class</h3><p class="lede"><code>rime</code> is the material. The other classes set shape and behaviour.</p></div>
+      <pre><code>&lt;button class="rime rime-button rime-interactive"&gt;Save&lt;/button&gt;
+&lt;div class="rime rime-card"&gt;Anything&lt;/div&gt;</code></pre>
+      <div><h3>Choose a theme</h3><p class="lede">It follows the visitor's system setting until you say otherwise. The attribute also works on a single section.</p></div>
+      <pre><code>&lt;html data-rime-theme="dark"&gt;</code></pre>
+      <div><h3>Pick the iOS 26 or iOS 27 style</h3><p class="lede">Fix it for everyone with one attribute, or drop in a toggle and let visitors choose. <a href="examples/toggle.html">See each option on its own page</a>.</p></div>
+      <pre><code>&lt;!-- always iOS 26 --&gt;
+&lt;html data-rime-version="26"&gt;
+
+&lt;!-- or let visitors choose --&gt;
+&lt;div class="rime" data-rime-version-toggle&gt;&lt;/div&gt;</code></pre>
+      <div><h3>Set the frost</h3><p class="lede">Each value works for the whole page or for one element.</p></div>
+      <pre><code>:root {
+  --rime-level: .3;    /* 0 clear, 1 tinted */
+  --rime-frost: 20px;  /* stronger blur */
+  --rime-accent: #c02f1a;
+}</code></pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav class="rime rime-tabs rime-tabbar rime-interactive dock" aria-label="Sections" data-rime-minimize>
+  <a href="#top" data-selected><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Top</a>
+  <a href="#controls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h7M17 8h3M4 16h3M13 16h7"/><circle cx="14" cy="8" r="2.6"/><circle cx="10" cy="16" r="2.6"/></svg>Controls</a>
+  <a href="#merge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="12" r="5.5"/><circle cx="15.5" cy="12" r="5.5"/></svg>Merging</a>
+  <a href="#layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 4 9 5-9 5-9-5zM4 14l8 4.5 8-4.5"/></svg>Layers</a>
+  <a href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>Install</a>
+</nav>
+
+<div class="rime rime-menu" id="menu">
+  <button class="rime-menu__item">Duplicate</button>
+  <button class="rime-menu__item">Move to folder</button>
+  <button class="rime-menu__item">Share pattern</button>
+  <hr>
+  <button class="rime-menu__item rime-menu__item--danger">Delete</button>
+</div>
+
+<dialog class="rime rime-sheet" id="sheet" data-detents="medium large" aria-labelledby="st">
+  <div class="rime-sheet__body">
+    <div class="photo"></div>
+    <h3 id="st" style="font-size:26px;margin-bottom:6px">Cabin by the lake</h3>
+    <p class="rime-muted">Pull the handle up and the sheet fills the screen and turns more solid. Pull it down to close.</p>
+    <label class="rime-row"><span>Sauna heated on arrival</span><input type="checkbox" role="switch" class="rime-switch" checked></label>
+    <label class="rime-row"><span>Bring firewood</span><input type="checkbox" role="switch" class="rime-switch"></label>
+    <div style="height:18px"></div>
+    <button class="rime-button rime-button--solid rime-interactive" style="width:100%" data-rime-close>Done</button>
+  </div>
+</dialog>
+
+<script>
+  // Demo wiring only. The library itself needs none of this.
+  var html = document.documentElement, os = matchMedia('(prefers-color-scheme: dark)');
+  function art() { var t = Rime.get().theme; html.classList.toggle('is-dark', t === 'dark' || (t === 'auto' && os.matches)); }
+  html.addEventListener('rime:settings', art); os.addEventListener('change', art); art();
+  document.getElementById('fringe').onchange = function () { Rime.set({ dispersion: this.checked ? .35 : 0 }); };
+  document.getElementById('say').onclick = function () { Rime.toast('Pattern saved'); };
+  document.getElementById('ask').onclick = function () {
+    Rime.alert({ title: 'Delete this pattern?', message: 'You can’t undo this.', actions: [{ label: 'Cancel', value: '' }, { label: 'Delete', value: 'delete', primary: true }] })
+      .then(function (v) { if (v === 'delete') Rime.toast('Pattern deleted'); });
+  };
+  // keep the tab bar in step with the scroll position
+  var ids = ['top', 'controls', 'merge', 'layers', 'install'], busy = 0;
+  document.querySelector('.dock').addEventListener('rime:change', function () { busy = Date.now() + 900; });
+  addEventListener('scroll', function () {
+    if (Date.now() < busy) return;
+    var on = ids.filter(function (i) { return document.getElementById(i).getBoundingClientRect().top < innerHeight * .4; }).pop();
+    var dock = document.querySelector('.dock'), i = ids.indexOf(on), a = dock.querySelectorAll('a')[i];
+    if (a && !a.hasAttribute('data-selected')) { Rime.select(dock, a.textContent.trim()); busy = 0; }
+  }, { passive: true });
+</script>
+</body>
+</html>

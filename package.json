@@ -1,0 +1,12 @@
+{
+  "name": "rime-glass",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Frosted liquid glass for the web. Light and dark, no dependencies.",
+  "main": "rime.js",
+  "style": "rime.css",
+  "scripts": {
+    "build": "esbuild rime.js --minify --legal-comments=inline --outfile=rime.min.js && esbuild rime.css --minify --legal-comments=inline --outfile=rime.min.css"
+  },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

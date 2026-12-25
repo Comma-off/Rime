@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitors choose</title>
+<link rel="stylesheet" href="../rime.css">
+<script src="../rime.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; font: 17px/1.5 system-ui, sans-serif;
+         background: url(../demo/day.webp) center / cover fixed; }
+  html.is-dark body { background-image: url(../demo/night.webp); }
+  main { width: min(460px, 100%); }
+  h1 { font-size: 28px; line-height: 1.15; margin: 0 0 8px; }
+  p { margin: 0 0 18px; }
+  code { font-size: .88em; overflow-wrap: anywhere; }
+  nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="rime rime-card">
+    <h1>Visitors choose</h1>
+    <p>Switch between the two styles. Your choice is remembered on the next visit.</p>
+    <p><code>&lt;div data-rime-version-toggle&gt;&lt;/div&gt;</code></p>
+    <div class="rime-row"><span id="style">Style</span>
+      <div data-rime-version-toggle aria-labelledby="style"></div></div>
+    <div class="rime-row"><span>Theme</span>
+      <div class="rime-tabs" data-rime-bind="theme" aria-label="Theme"><button data-value="auto">Auto</button><button data-value="light">Light</button><button data-value="dark">Dark</button></div></div>
+    <label class="rime-row"><span>Glass</span><input class="rime-slider" style="max-width:230px" type="range" max="100" data-rime-bind="level"></label>
+  </div>
+  <nav aria-label="Examples">
+    <a class="rime rime-button rime-interactive" href="toggle.html">Toggle</a>
+    <a class="rime rime-button rime-interactive" href="always-26.html">Always 26</a>
+    <a class="rime rime-button rime-interactive" href="always-27.html">Always 27</a>
+    <a class="rime rime-button rime-interactive" href="../index.html">Demo</a>
+  </nav>
+</main>
+<script>
+  // Only swaps the background picture between day and night
+  var dark = matchMedia('(prefers-color-scheme: dark)');
+  function art() { var t = Rime.get().theme; document.documentElement.classList.toggle('is-dark', t === 'dark' || (t === 'auto' && dark.matches)); }
+  document.documentElement.addEventListener('rime:settings', art); dark.addEventListener('change', art); art();
+</script>
+</body>
+</html>
