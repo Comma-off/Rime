@@ -272,7 +272,7 @@ It needs no other change and does nothing in Chromium. Good to know:
 - The glass must lie fully inside the marked section. Elsewhere it falls back to plain frost, for example while a fixed bar crosses from one section to the next.
 - In Safari, merged groups keep plain frost, and the bend at round corners is slightly simplified.
 - Copies update when the section's content changes. They are sealed in shadow DOM and hidden from screen readers, your scripts and your forms.
-- Sections with `<video>` or `<iframe>`, or more than 4000 elements, keep plain frost. So do sheets and alerts, and pressed switches and sliders.
+- Sections with `<video>` or `<iframe>`, or more than 4000 elements, keep plain frost. So do sheets and alerts, pressed switches and sliders, the moving pill in a tab bar, and any glass while it moves over its background.
 - Every piece of glass holds its own copy, so mark the hero or a card, not a very long page. Keep the background on the section itself, and avoid `background-attachment: fixed`.
 
 `Rime.refracts` is true where the browser bends light by itself. Needs a browser from about mid-2024 or later (`light-dark()`).
@@ -282,7 +282,7 @@ Tested in Chromium, Firefox 162 and WebKitGTK 2.52 (Safari's engine, on Linux). 
 ## Good to know
 
 - **Parents:** `opacity`, `filter`, `mask` or `mix-blend-mode` on an ancestor cuts the glass off from the page behind it. This is a CSS rule. Fade the content, not the wrapper.
-- **Speed:** blur costs GPU time. Keep glass for controls and navigation, as Apple advises, rather than every card in a long list.
+- **Speed:** blur costs GPU time. Keep glass for controls and navigation, as Apple advises, rather than every card in a long list. While glass moves, Rime does only cheap work and prepares the bend once it rests. If a device still drops frames, it switches itself to a lighter frost (`Rime.get().lite`).
 - **Content Security Policy:** allow `img-src data:` and inline styles.
 - **Accessibility:** follows the visitor's settings for reduced transparency, more contrast, reduced motion and forced colours.
 - **Not covered:** content extending behind sidebars, and glass inside shadow DOM.
