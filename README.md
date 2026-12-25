@@ -48,6 +48,8 @@ That's all. Everything else in this repository is the readable source, the demo 
 > [!TIP]
 > To bend light in Safari and Firefox too, add `data-rime-scene` to the section behind your glass. [How it works](#bending-in-safari-and-firefox)
 
+When you update to a new version, add its number to the addresses (`rime.min.js?v=1.5.2`), or browsers may keep using the old files for a while.
+
 `rime.css` also works without the script: you keep the frost, themes, buttons, switches, cards and fields.
 
 ## Try it

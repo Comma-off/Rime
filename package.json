@@ -1,15 +1,20 @@
 {
   "name": "rime-glass",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "private": true,
   "description": "Frosted liquid glass for the web. Light and dark, no dependencies.",
   "license": "MIT",
   "author": "Comma-off",
-  "repository": { "type": "git", "url": "git+https://github.com/Comma-off/Rime.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Comma-off/Rime.git"
+  },
   "main": "rime.js",
   "style": "rime.css",
   "scripts": {
-    "build": "esbuild rime.js --minify --legal-comments=inline --outfile=rime.min.js && esbuild rime.css --minify --legal-comments=inline --outfile=rime.min.css"
+    "build": "node build.mjs"
   },
-  "devDependencies": { "esbuild": "^0.25.0" }
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
 }

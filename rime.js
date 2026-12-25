@@ -1,4 +1,4 @@
-/*! Rime 1.5.1 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
+/*! Rime 1.5.2 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
     https://github.com/Comma-off/Rime */
 (function (global) {
   'use strict';
@@ -877,7 +877,7 @@
     });
   }
   // Touch on sliders. Browsers differ: iPhones only react when the thumb itself is hit, and a slanted swipe
-  // can turn into scrolling. So the finger is followed here instead, from anywhere on the slider.
+  // can turn into scrolling, and Firefox puts the slider back to where it began if a touch is interrupted. So the finger is followed here instead, from anywhere on the slider.
   var setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;     // also seen by React
   function touchSlider(el) {
     if (el._rimeTouch) return; el._rimeTouch = true;
@@ -888,15 +888,17 @@
       var min = el.min === '' ? 0 : +el.min, max = el.max === '' ? 100 : +el.max, start = el.value, id = e.pointerId;
       var at = function (x) { var p = (x - b.left - thumb / 2) / run; return clamp(rtl ? 1 - p : p, 0, 1); };
       var now = (el.value - min) / (max - min), off = Math.abs(at(e.clientX) - now) * run < thumb * .8 ? now - at(e.clientX) : 0;     // grabbed by the thumb: no jump
+      var ours = el.value;
       var move = function (v) {
         if (v.pointerId !== id) return;
-        var old = el.value; setValue.call(el, min + clamp(at(v.clientX) + off, 0, 1) * (max - min));
+        var old = el.value; setValue.call(el, min + clamp(at(v.clientX) + off, 0, 1) * (max - min)); ours = el.value;
         if (el.value !== old) el.dispatchEvent(new Event('input', { bubbles: true }));
       };
       var end = function (v) {
         if (v.pointerId !== id) return;
         el.removeAttribute('data-held'); removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
         if (el.value !== start) el.dispatchEvent(new Event('change', { bubbles: true }));
+        setTimeout(function () { if (el.value !== ours) { setValue.call(el, ours); el.dispatchEvent(new Event('input', { bubbles: true })); } }, 0);     // undo a late jump back
       };
       el.setAttribute('data-held', ''); addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
       move(e);
@@ -1000,7 +1002,7 @@
   root.toggleAttribute('data-rime-version-fixed', fixed);
 
   global.Rime = {
-    version: '1.5.1', refracts: chromium, set: set, get: get,
+    version: '1.5.2', refracts: chromium, set: set, get: get,
     reset: function () { try { localStorage.removeItem(STORE); } catch (e) {} },
     refresh: function (el) { scan(el || document.body); refreshAll(); },
     open: function (el) { openDialog(typeof el === 'string' ? document.querySelector(el) : el); },
