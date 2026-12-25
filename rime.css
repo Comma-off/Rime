@@ -1,4 +1,4 @@
-/*! Rime 1.2 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
+/*! Rime 1.2.1 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
     https://github.com/Comma-off/Rime
     The whole look works from this file alone; rime.js adds refraction, merging and physics. */
 
@@ -7,7 +7,7 @@
 /* ---------- Settings you can override anywhere (root, section or single element) ---------- */
 :where(:root) {
   color-scheme: light dark;        /* follows the OS unless data-rime-theme says otherwise */
-  --rime-level: .5;                /* 0 = clearest, 1 = fully tinted (the iOS 27 slider) */
+  --rime-level: .5;                /* 0 = clearest, 1 = heavily frosted (the iOS 27 slider) */
   --rime-frost: 14px;              /* blur at the default level; never drops to zero */
   --rime-radius: 26px;             /* corner radius of cards, menus, sheets */
   --rime-accent: light-dark(#0a6cff, #3d8bff);
@@ -31,11 +31,12 @@
   --_L: var(--rime-level);
   --_k: 1;                                                  /* fill multiplier, per variant */
   --_b: 1;                                                  /* blur multiplier, per variant */
-  --_blur: calc(var(--rime-frost) * (.36 + 1.28 * var(--_L)) * var(--_b));
-  --_pct: calc((13 + 42 * var(--_L) + 38 * var(--_L) * var(--_L)) * 1% * var(--_k));
+  --_blur: calc(var(--rime-frost) * (.36 + .93 * var(--_L) + .7 * var(--_L) * var(--_L)) * var(--_b));
+  --_cap: 86%;                                              /* even the frostiest glass lets some light through */
+  --_pct: min(var(--_cap), (13 + 67 * var(--_L) - 22 * var(--_L) * var(--_L)) * 1% * var(--_k));
   /* dark glass carries a little more fill, so white text survives a bright backdrop */
   --_fill: light-dark(color-mix(in srgb, #fbfcfe var(--_pct), transparent),
-                      color-mix(in srgb, #171a21 min(100%, var(--_pct) + 15% * var(--_k)), transparent));
+                      color-mix(in srgb, #171a21 min(var(--_cap), (32 + 58 * var(--_L) - 24 * var(--_L) * var(--_L)) * 1% * var(--_k)), transparent));
   --_dim: transparent;
   --_sat: 1.75;
   --_edge: light-dark(rgb(15 25 45 / .2), rgb(0 0 0 / .55));     /* iOS 27 darkened edge */
@@ -98,7 +99,7 @@
 }
 .rime.rime--tint {
   --rime-tint: var(--rime-accent);
-  --_fill: color-mix(in srgb, var(--rime-tint) calc(62% + 34% * var(--_L)), transparent);
+  --_fill: color-mix(in srgb, color-mix(in srgb, var(--rime-tint) 90%, #000) calc(58% + 22% * var(--_L)), transparent);
   --_hi: rgb(255 255 255 / .75); --_lo: rgb(255 255 255 / .2);
   color: var(--rime-on-accent);
 }
@@ -143,6 +144,11 @@
 /* Without rime.js, a plain CSS press */
 html:not([data-rime-ready]) .rime-interactive { transition: scale .35s var(--rime-ease); }
 html:not([data-rime-ready]) .rime-interactive:active { scale: 1.05; }
+
+/* Controls are for pressing, not for selecting their labels */
+.rime-interactive, .rime-group, .rime-bar, .rime-row, .rime-menu, .rime-slider, .rime-switch { user-select: none; -webkit-user-select: none; }
+/* set by rime.js while a control is held, so the drag can't select the rest of the page */
+[data-rime-holding], [data-rime-holding] * { user-select: none !important; -webkit-user-select: none !important; }
 
 /* ---------- Bars ---------- */
 .rime-bar { display: inline-flex; align-items: center; gap: 2px; padding: 4px; }
@@ -347,8 +353,8 @@ dialog.rime::backdrop { background: rgb(5 12 25 / .26); animation: rime-fade .3s
 .rime-mirror { z-index: -2; will-change: transform; }   /* own layer: the lens isn't redrawn while the glass moves */
 .rime-mirror__lens { border-radius: 0; }
 .rime-mirror__view { position: absolute; inset: 0; overflow: hidden; }
-.rime-mirror__frost { position: absolute; inset: -64px; overflow: hidden; filter: blur(var(--_blur)) saturate(var(--_sat)); }
-.rime-mirror__scene { position: absolute; left: 64px; top: 64px; width: max-content; }
+.rime-mirror__frost { position: absolute; inset: -110px; overflow: hidden; filter: blur(var(--_blur)) saturate(var(--_sat)); }
+.rime-mirror__scene { position: absolute; left: 110px; top: 110px; width: max-content; }
 .rime[data-rime-mirrored]::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .rime-group__glass[data-rime-mirrored] { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .rime-group__glass > .rime-mirror { z-index: auto; }
@@ -360,10 +366,10 @@ dialog.rime::backdrop { background: rgb(5 12 25 / .26); animation: rime-fade .3s
 
 /* ---------- Accessibility ---------- */
 @media (prefers-reduced-transparency: reduce) {
-  .rime, .rime-group__glass { --_L: 1; --_k: 1.1; --rime-refract: !important; }
+  .rime, .rime-group__glass { --_L: 1; --_k: 1.8; --_cap: 100%; --rime-refract: !important; }
 }
 @media (prefers-contrast: more) {
-  .rime, .rime-group__glass { --_L: 1; --_k: 1.1; --_edge: light-dark(#000, #fff); }
+  .rime, .rime-group__glass { --_L: 1; --_k: 1.8; --_cap: 100%; --_edge: light-dark(#000, #fff); }
   .rime::before { box-shadow: 0 0 0 1.5px var(--_edge); }
   :root { --rime-label-2: var(--rime-label); }
 }
@@ -376,5 +382,5 @@ dialog.rime::backdrop { background: rgb(5 12 25 / .26); animation: rime-fade .3s
   .rime-tabs > [data-selected] { outline: 2px solid Highlight; outline-offset: -3px; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .rime, .rime-group__glass { --_L: 1; }
+  .rime, .rime-group__glass { --_L: 1; --_k: 1.8; --_cap: 100%; }
 }

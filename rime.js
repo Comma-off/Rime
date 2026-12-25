@@ -1,4 +1,4 @@
-/*! Rime 1.2 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
+/*! Rime 1.2.1 - frosted liquid glass for the web. (c) 2026 Comma-off, MIT License.
     https://github.com/Comma-off/Rime */
 (function (global) {
   'use strict';
@@ -339,6 +339,16 @@
     var el = e.target.closest('.rime-interactive');
     if (el && !el.disabled) press(el, e);
   }, { passive: true });
+
+  // While any control is held, the pointer must not select text on the page
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target; if (e.button || !t.closest || t.closest('input:not([type="range"]):not([type="checkbox"]), textarea, [contenteditable]')) return;
+    if (!t.closest('.rime-interactive, .rime-tabs, .rime-slider, .rime-switch, .rime-menu, [data-rime-drag], .rime-sheet__grabber')) return;
+    root.setAttribute('data-rime-holding', '');
+    var end = function () { root.removeAttribute('data-rime-holding'); removeEventListener('pointerup', end, true); removeEventListener('pointercancel', end, true); removeEventListener('blur', end); };
+    addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true); addEventListener('blur', end);
+  }, { capture: true, passive: true });
+  document.addEventListener('selectstart', function (e) { if (root.hasAttribute('data-rime-holding')) e.preventDefault(); });
 
   /* ===== Tab bar / segmented control ===== */
   var tabsets = new Map();
@@ -862,7 +872,7 @@
   root.toggleAttribute('data-rime-version-fixed', fixed);
 
   global.Rime = {
-    version: '1.2.0', refracts: chromium, set: set, get: get,
+    version: '1.2.1', refracts: chromium, set: set, get: get,
     reset: function () { try { localStorage.removeItem(STORE); } catch (e) {} },
     refresh: function (el) { scan(el || document.body); refreshAll(); },
     open: function (el) { openDialog(typeof el === 'string' ? document.querySelector(el) : el); },

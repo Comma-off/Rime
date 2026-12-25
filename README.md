@@ -10,7 +10,7 @@
 Modelled on the material in iOS 26 and iOS 27, with light and dark themes.<br>
 No build step, no dependencies, no requests to other servers.
 
-[Install](#install) &nbsp;&nbsp; [Components](#components) &nbsp;&nbsp; [Settings](#settings) &nbsp;&nbsp; [Browser support](#browser-support) &nbsp;&nbsp; [Examples](#try-it)
+[**Live demo**](https://comma-off.github.io/Rime/) &nbsp;&nbsp; [Install](#install) &nbsp;&nbsp; [Components](#components) &nbsp;&nbsp; [Settings](#settings) &nbsp;&nbsp; [Browser support](#browser-support) &nbsp;&nbsp; [Examples](#try-it)
 
 </div>
 
@@ -52,7 +52,7 @@ That's all. Everything else in this repository is the readable source, the demo 
 
 ## Try it
 
-Open `index.html` in a browser; no server needed. `examples/` has three small pages to copy from:
+See the [live demo](https://comma-off.github.io/Rime/), or open `index.html` in a browser; no server needed. `examples/` has three small pages to copy from:
 
 | Page | Style |
 |---|---|
@@ -214,7 +214,7 @@ CSS variables, for the page or any element:
 
 | Variable | Default | |
 |---|---|---|
-| `--rime-level` | `.5` | 0 clear to 1 tinted, like the iOS 27 slider |
+| `--rime-level` | `.5` | 0 clear to 1 heavily frosted, like the iOS 27 slider. Never fully solid |
 | `--rime-frost` | `14px` | Blur. Scales with the level, never reaches zero |
 | `--rime-radius` | `26px` | Cards, menus, sidebars |
 | `--rime-accent` | blue | Tint, sliders, focus rings |
